@@ -30,7 +30,7 @@ with sync_playwright() as p:
     page.locator("#study").select_option("study-iron")
     assert "study-iron" in page.locator("#recipe").input_value()
     page.locator('[data-template="barrel"]').click()
-    assert '"templateVersion": 3' in page.locator("#recipe").input_value()
+    assert '"templateVersion": 4' in page.locator("#recipe").input_value()
     before = page.locator("#preview canvas").evaluate("(c)=>c.toDataURL()")
     page.locator("#cameraElevation").press("End")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).overrides.cameraElevation === 65")
@@ -40,6 +40,47 @@ with sync_playwright() as p:
     page.locator("#view").select_option("engraving")
     page.locator("#bulge").press("Home")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).params.bulge === 0")
+    # Exact reported barrel settings; both old and new stay selectable.
+    page.locator("#version").select_option("3")
+    assert '"templateVersion": 3' in page.locator("#recipe").input_value()
+    page.locator("#version").select_option("4")
+    assert '"templateVersion": 4' in page.locator("#recipe").input_value()
+    page.locator("#barrel-proof").click()
+    proof=json.loads(page.locator("#recipe").input_value())
+    assert proof["templateVersion"]==4 and proof["overrides"]["lightElevation"]==30
+    page.locator("#lightElevation").press("End")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).overrides.lightElevation === 75")
+    shading = page.evaluate("""async () => {
+      const {EngravingEngine,defaultRecipe}=await import('/src/engine.js');
+      const {camera}=await import('/src/core/geometry.js');
+      const {projectedSolids}=await import('/src/templates/projected.js');
+      const engine=new EngravingEngine(),rows=[],cam=camera(-105,25);
+      for(const version of [3,4])for(const lightElevation of [15,30,57,75]){
+        const r=defaultRecipe('barrel','copperplate',18472,version);
+        r.params.bulge=.18;
+        Object.assign(r.overrides,{cameraAzimuth:-105,cameraElevation:25,lightAngle:-110,lightElevation,density:1.85,weight:.95});
+        const s=projectedSolids('barrel',r.params)[0],res=engine.render(r,{width:256,background:'transparent'});
+        const data=res.canvas.getContext('2d').getImageData(0,0,256,256).data;
+        let blank=0,minInk=25,transparent=0;
+        // 35 interior 5x5 windows in the exposed upper wood strip, excluding hoops.
+        for(let i=0;i<7;i++)for(let j=0;j<5;j++){
+          const z=80*(.58+j*.0625),a=(-105+(i-3)*12)*Math.PI/180;
+          const [x,y]=cam.project(s.point(z,a)).map(Math.round);
+          let ink=0;
+          for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+            const k=((y+dy)*256+x+dx)*4;
+            if(data[k+3]<250)transparent++;
+            if(data[k]<220&&data[k+3]>64)ink++;
+          }
+          minInk=Math.min(minInk,ink);if(ink===0)blank++;
+        }
+        if(version===4&&(blank||transparent))throw Error('V4 upper-wood coverage: '+lightElevation+' '+blank+' '+transparent);
+        rows.push({version,lightElevation,blankWindows:blank,minInkPixels:minInk,transparentPixels:transparent,renderMs:res.renderMs});
+      }
+      return rows;
+    }""")
+    Path("benchmarks/barrel-shading-metrics.json").write_text(json.dumps(shading,indent=2))
+    print("BARREL_SHADING",json.dumps(shading,separators=(",",":")))
     page.locator("#commodity").select_option("goods-pine_timber")
     assert '"templateVersion": 3' in page.locator("#recipe").input_value()
     assert page.locator("#bulge").is_disabled()

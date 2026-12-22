@@ -41,6 +41,7 @@ jobs:
           path: |
             benchmarks/lab*.png
             benchmarks/browser-metrics.json
+            benchmarks/barrel-shading-metrics.json
             /tmp/engraving-server.log
           if-no-files-found: warn
           retention-days: 7

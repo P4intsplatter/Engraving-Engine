@@ -1,3 +1,4 @@
+import {engraveBarrel} from './barrel-v4.js';
 import {camera,revolution,ring,revolveMesh,visibleAt,extrusion,dot} from '../core/geometry.js';
 import {pt,clamp} from '../core/commands.js';
 import {rng} from '../core/random.js';
@@ -37,6 +38,7 @@ function drawSolid(d,s,cam,ctx,kind){
   for(const cap of mesh.caps)d.stroke(path(cap.points,true),ink,1.2);
   return;
  }
+ if(ctx.templateVersion===4&&kind==='barrel'){engraveBarrel(d,s,cam,ctx,{outline,band});return;}
  if(mask){
   d.fill(mask,paper);
   d.group(mask,()=>{

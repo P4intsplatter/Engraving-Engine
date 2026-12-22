@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -333,6 +333,20 @@ Milestones are ordered by dependency. Complete the acceptance checks or explicit
 - [ ] Visual acceptance of corrected reference specimens.
 
 **Deliverable:** Version 0.3.5 geometry proof. Geometry accuracy is a separate gate from engraving quality; neither deterministic output nor a passing raster test alone proves visual usability.
+
+### M3.5b — Engraving fidelity gate (barrel reference)
+
+User review identified unengraved patches below the upper hoop that changed as light elevation moved from 30° to 57°. Treat light-independent mark geometry separately from illumination. The reference barrel and whiskey use version 4; v3 remains available for comparison.
+
+- [x] Fixed surface-coordinate grain and crosshatch fields with independent component seeds.
+- [x] Primary lines span the wood from end to end, clipped by actual geometry; illumination changes ink widths rather than rerolling grain.
+- [x] Progressive crosshatch, variable-width ribbons, tapered grain details and projected-spacing limits.
+- [x] Profile-slope-aware normals, separately illuminated cap and iron bands.
+- [x] Reproduce the two reported settings in the lab and compare 15°, 30°, 57°, 75°.
+- [x] Preserve version 1–3 command hash regression fixtures.
+- [ ] Chromium coverage regression and visual acceptance at the reported settings.
+
+**Gate:** Do not apply the new shading indiscriminately to other families until this reference is reviewed. Retain code-only rendering and measured icon-size costs. Blank highlights are legitimate; randomly relocated patches or missing midtone coverage are not.
 
 ### M3.6 — Requalify commodity catalog before expansion
 

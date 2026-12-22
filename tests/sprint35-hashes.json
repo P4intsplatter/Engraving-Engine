@@ -1,0 +1,268 @@
+[
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "1f64dc0ca095c71dac45266758d6ca63193ac778a2779e3bccadb523295cf2dc"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "c1e38aba3834b048c68d42a39a0c3acec3619342fb8d5965b712d1fb5507cdec"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "a25598286d3b249139dc1da431c6ba0c817e66aeb0bf3bd939b061eef60fc06b"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "c1e38aba3834b048c68d42a39a0c3acec3619342fb8d5965b712d1fb5507cdec"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "e1b47ad0b242b866593486255587cb1c5b9d690f898e83218f1782a574affd18"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "06b6f2272d541b644b4d45fb4378ee1348389da2173f1097408884989bfeebf8"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cube",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "5335384528d2e0f1eb87de17be7f64a7c0d2e5e86b3705c9b32d2c3e0b2b2f46"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cube",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "3cbd8641c3e7fe1b29383c496734bca9dfa888df7f1074355d9ff1c29cc10047"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cylinder",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "0a5e4f8ea887a769ed077f1afcf312e8963d96cbe04994668f55cc1d5c61a2be"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cylinder",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "856d709285c48e8865ea76b8fa938e9075d80f84e21d04cd33b98843232e9222"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cone",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "fa12f137a6793c208627809ebddc30cb0c302bcf7d861a5007bac36248285171"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cone",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "5db2dc66d3b2a5526ab8c49659d7265464bf3aaf666549e97c38472a7b3e1f36"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.18
+      },
+      "overrides": {
+        "cameraAzimuth": -105,
+        "cameraElevation": 25,
+        "lightAngle": -110,
+        "lightElevation": 30,
+        "density": 1.85,
+        "weight": 0.95
+      }
+    },
+    "size": 256,
+    "hash": "e4fff7d7ff5e85bc0446348f783c2e60731a92c184f9e294355acb0b646da2fa"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.18
+      },
+      "overrides": {
+        "cameraAzimuth": -105,
+        "cameraElevation": 25,
+        "lightAngle": -110,
+        "lightElevation": 57,
+        "density": 1.85,
+        "weight": 0.95
+      }
+    },
+    "size": 256,
+    "hash": "661376da97385a14c464f0b36468f7425cb0e2185f1de9b13e4a2661a913a5d3"
+  }
+]

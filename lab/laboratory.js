@@ -1,4 +1,4 @@
-import {EngravingEngine,defaultRecipe,profiles,templates,studyTemplates,lightDefaults,commodityCatalog,commodityTemplates,projectedTemplates,geometryDefaults,latestVersion} from '../src/engine.js';
+import {EngravingEngine,defaultRecipe,profiles,templates,studyTemplates,lightDefaults,commodityCatalog,commodityTemplates,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion} from '../src/engine.js';
 const $=id=>document.getElementById(id);
 const engine=new EngravingEngine();
 const names={sphere:'Shaded sphere',barrel:'Wooden barrel',crate:'Freight crate',sack:'Cloth sack',cube:'Cube study',cylinder:'Cylinder study',cone:'Cone study','tone-strip':'Five-tone proof',...Object.fromEntries(studyTemplates.filter(t=>t.startsWith('study-')).map(t=>[t,t.slice(6).replace(/^./,c=>c.toUpperCase())+' study']))};
@@ -10,7 +10,7 @@ function switchTemplate(name,version=latestVersion(name),source=recipe){
  const next=defaultRecipe(name,source.style,source.seed,version);
  for(const k of Object.keys(next.params))if(Object.hasOwn(source.params,k))next.params[k]=source.params[k];
  for(const [k,v] of Object.entries(source.overrides)){
-  if(k.startsWith('camera')&&version!==3||k.startsWith('light')&&version===1)continue;
+  if(k.startsWith('camera')&&version<3||k.startsWith('light')&&version===1)continue;
   next.overrides[k]=v;
  }
  return next;
@@ -25,7 +25,7 @@ for(const name of templates){const b=document.createElement('button');b.classNam
 for(const [id,label,min,max,step] of controls){const row=document.createElement('label');row.innerHTML='<span class="slider-label"><span></span><output></output></span><input type="range">';row.querySelector('span span').textContent=label;const input=row.querySelector('input');Object.assign(input,{id,min,max,step});input.addEventListener('input',()=>{const n=Number(input.value);if(['width','height','wear','bulge'].includes(id))recipe.params[id]=n;else recipe.overrides[id]=n;row.querySelector('output').value=fmt(id,n);queue();});$('sliders').append(row);}
 function fmt(id,n){return ['angle','lightAngle','lightElevation','cameraAzimuth','cameraElevation'].includes(id)?n+'°':n.toFixed(2);}
 function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
-function sync(){ $('style').value=recipe.style;$('seed').value=recipe.seed;$('version').value=String(recipe.templateVersion);const v3=recipe.templateVersion===3,versions=[...(templates.includes(recipe.template)?[1]:[]),2,...(projectedTemplates.includes(recipe.template)?[3]:[])];for(const o of $('version').options)o.disabled=!versions.includes(Number(o.value));$('version').disabled=versions.length===1;$('view').disabled=!v3;if(!v3)$('view').value='engraving';for(const id of ['cameraAzimuth','cameraElevation'])$(id).disabled=!v3;$('bulge').disabled=!v3||!['barrel','goods-gateway_whiskey'].includes(recipe.template);$('angle').disabled=v3;$('commodity').value=commodityTemplates.includes(recipe.template)?recipe.template:'';$('study').value=studyTemplates.includes(recipe.template)?recipe.template:'';const effective={...profiles[recipe.style],...lightDefaults,...geometryDefaults,...recipe.overrides,...recipe.params};for(const [id] of controls){$(id).value=effective[id];$(id).parentElement.querySelector('output').value=fmt(id,effective[id]);}for(const id of ['lightAngle','lightElevation'])$(id).disabled=recipe.templateVersion===1||recipe.template==='tone-strip';$('wear').disabled=!['crate','barrel','study-wood','goods-gateway_whiskey','goods-pine_timber','goods-cedar_shingles','goods-redwood_planks','goods-wagon_spokes'].includes(recipe.template);$('recipe').value=JSON.stringify(recipe,null,2);}
+function sync(){ $('style').value=recipe.style;$('seed').value=recipe.seed;$('version').value=String(recipe.templateVersion);const v3=recipe.templateVersion>=3,versions=[...(templates.includes(recipe.template)?[1]:[]),2,...(projectedTemplates.includes(recipe.template)?[3]:[]),...(shadedTemplates.includes(recipe.template)?[4]:[])];for(const o of $('version').options)o.disabled=!versions.includes(Number(o.value));$('version').disabled=versions.length===1;$('view').disabled=!v3;if(!v3)$('view').value='engraving';for(const id of ['cameraAzimuth','cameraElevation'])$(id).disabled=!v3;$('bulge').disabled=!v3||!['barrel','goods-gateway_whiskey'].includes(recipe.template);$('angle').disabled=v3;$('commodity').value=commodityTemplates.includes(recipe.template)?recipe.template:'';$('study').value=studyTemplates.includes(recipe.template)?recipe.template:'';const effective={...profiles[recipe.style],...lightDefaults,...geometryDefaults,...recipe.overrides,...recipe.params};for(const [id] of controls){$(id).value=effective[id];$(id).parentElement.querySelector('output').value=fmt(id,effective[id]);}for(const id of ['lightAngle','lightElevation'])$(id).disabled=recipe.templateVersion===1||recipe.template==='tone-strip';$('wear').disabled=!['crate','barrel','study-wood','goods-gateway_whiskey','goods-pine_timber','goods-cedar_shingles','goods-redwood_planks','goods-wagon_spokes'].includes(recipe.template);$('recipe').value=JSON.stringify(recipe,null,2);}
 function queue(){cancelAnimationFrame(scheduled);clearTimeout(thumbTimer);scheduled=requestAnimationFrame(()=>draw(false));thumbTimer=setTimeout(()=>refreshSpecimens(),200);}
 function refreshSpecimens(){const background=$('background').value;const key=JSON.stringify([recipe.templateVersion,recipe.style,recipe.seed,recipe.params,recipe.overrides,background]);if(key===thumbKey)return;for(const [name,b] of thumbs){const c=engine.render(switchTemplate(name,name===recipe.template?recipe.templateVersion:latestVersion(name)),{width:128,height:128,background}).canvas;c.setAttribute('aria-hidden','true');b.querySelector('canvas')?.remove();b.prepend(c);}thumbKey=key;}
 function draw(refreshThumbs=true){try{
@@ -45,6 +45,12 @@ $('style').addEventListener('change',()=>{recipe.style=$('style').value;recipe.o
 $('seed').addEventListener('change',()=>{try{if(!$('seed').value.trim())throw new Error('Enter a seed.');recipe=engine.validateRecipe({...recipe,seed:Number($('seed').value)});sync();draw();}catch(e){status(e.message,true);}});
 $('new-seed').addEventListener('click',()=>{recipe.seed=crypto.getRandomValues(new Uint32Array(1))[0];sync();draw();});
 for(const id of ['resolution','background','view'])$(id).addEventListener('change',draw);
+$('barrel-proof').addEventListener('click',()=>{
+ recipe=defaultRecipe('barrel','copperplate',18472,4);
+ recipe.params.bulge=.18;
+ Object.assign(recipe.overrides,{cameraAzimuth:-105,cameraElevation:25,lightAngle:-110,lightElevation:30,density:1.85,weight:.95});
+ $('resolution').value='256';$('view').value='engraving';$('background').value='paper';sync();draw();
+});
 $('reset').addEventListener('click',()=>{recipe=defaultRecipe(recipe.template,recipe.style,recipe.seed,recipe.templateVersion);sync();draw();});
 function apply(text){try{recipe=engine.validateRecipe(JSON.parse(text));sync();draw();status('Recipe loaded.');}catch(e){status('Recipe rejected: '+e.message,true);}}
 $('apply').addEventListener('click',()=>apply($('recipe').value));

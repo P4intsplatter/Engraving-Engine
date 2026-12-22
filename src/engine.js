@@ -1,4 +1,4 @@
-import {validateRecipe,validateOptions,profiles,defaultRecipe,templates,studyTemplates,lightDefaults,projectedTemplates,geometryDefaults,latestVersion} from './core/recipe.js';
+import {validateRecipe,validateOptions,profiles,defaultRecipe,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion} from './core/recipe.js';
 import {projected} from './templates/projected.js';
 import {Drawing} from './core/commands.js';
 import {objects} from './templates/objects.js';
@@ -8,8 +8,8 @@ import {commodityArt} from './templates/commodities/index.js';
 export {commodityCatalog,commodityTemplates} from './templates/commodities/catalog.js';
 import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
-export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,projectedTemplates,geometryDefaults,latestVersion,validateRecipe};
-export const ENGINE_VERSION='0.3.5-alpha.1';
+export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion,validateRecipe};
+export const ENGINE_VERSION='0.3.5-alpha.2';
 export class EngravingEngine {
   validateRecipe(recipe){return validateRecipe(recipe);}
   generateCommands(recipe,options={}){
@@ -20,12 +20,12 @@ export class EngravingEngine {
     const d=new Drawing();
     const lod=Math.max(1,Math.pow(256/Math.min(o.width,o.height),.56));
     // Keep the picture inside the plate at all supported scale variants.
-    if(o.view==='wireframe'&&r.templateVersion!==3)throw new Error('Wireframe requires projected geometry version 3.');
-    const sx=r.templateVersion===3?1:r.params.width,sy=r.templateVersion===3?1:r.params.height;
+    if(o.view==='wireframe'&&r.templateVersion<3)throw new Error('Wireframe requires projected geometry version 3 or newer.');
+    const sx=r.templateVersion>=3?1:r.params.width,sy=r.templateVersion>=3?1:r.params.height;
     d.group(null,()=>{d.transform(128*(1-sx),128*(1-sy),sx,sy);
       const template=r.templateVersion===1?objects[r.template]:(refinedObjects[r.template]??studies[r.template]??commodityArt[r.template]);
       const light=lightVector(r.overrides.lightAngle??lightDefaults.lightAngle,r.overrides.lightElevation??lightDefaults.lightElevation);
-      if(r.templateVersion===3)projected(d,{style,seed:r.seed,lod,wear:r.params.wear,light,template:r.template,params:r.params,overrides:r.overrides,view:o.view});
+      if(r.templateVersion>=3)projected(d,{style,seed:r.seed,lod,wear:r.params.wear,light,template:r.template,params:r.params,overrides:r.overrides,view:o.view,templateVersion:r.templateVersion});
       else template(d,{style,seed:r.seed,lod,wear:r.params.wear,light});
     });
     return {commands:d.commands,markCount:d.markCount,recipe:r,options:o,style};

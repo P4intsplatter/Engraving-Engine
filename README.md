@@ -1,5 +1,5 @@
-# Engraving Engine — Sprint 3.5
-Version 0.3.5-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Sprint 3.5: shading proof
+Version 0.3.5-alpha.2 · Standalone Dust to Dollars subsystem.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -8,12 +8,14 @@ python3 -m http.server 8000
 ```
 On Windows, use `py -m http.server 8000` if Python is installed under the Python Launcher. Open **http://localhost:8000/** in your browser. No npm installation, build step, internet access, or framework is needed. The HTML uses native modules, so serve it rather than double-clicking it.
 
-Select one of the 20 production commodities, four specimens, or a surface/material study and adjust the recipe and light. Select version 3 for the barrel, whiskey, timber, cylinder, cone, or cube to use projected geometry. Camera azimuth/elevation, width/height and barrel bulge are editable; choose Wireframe to inspect construction. Explicit legacy versions remain available. Export a PNG or compact JSON from the preview. The JSON editor is editable: apply valid JSON to reproduce an illustration. The transparent option leaves the background clear; filled paper-colored object surfaces retain opaque negative-space ink treatment.
+Select one of the 20 production commodities, four specimens, or a surface/material study and adjust the recipe and light. Barrel and whiskey now default to version 4, with stable surface-following marks; version 3 remains selectable for direct comparison. Select **Load barrel lighting benchmark** to recreate the reported settings at 30° (change only elevation to 57°). The timber, cylinder, cone, and cube retain projected version 3. Camera azimuth/elevation, width/height and barrel bulge are editable; choose Wireframe to inspect construction. Explicit legacy versions remain available. Export a PNG or compact JSON from the preview. The JSON editor is editable: apply valid JSON to reproduce an illustration. The transparent option leaves the background clear; filled paper-colored object surfaces retain opaque negative-space ink treatment.
 
 ## Source
 - `src/engine.js`: public render and command-generation API.
 - `src/core/`: normalized JSON recipes, styles, independent component seeds, drawing command model.
 - `src/primitives/marks.js`: legacy mark generation; `flow.js`: smooth, tone-dependent tapered ink ribbons.
+- `src/primitives/surface-engraving.js`: stable UV mark fields, slope-aware tonal normals, tapered ribbons and projected-spacing limits.
+- `src/templates/barrel-v4.js`: barrel/whiskey shading reference.
 - `src/core/geometry.js`: orthographic projection, revolved profiles, convex extrusions, shared rings and visible boundaries.
 - `src/templates/projected.js`: projected v3 templates and wireframe construction.
 - `src/core/surfaces.js`: analytic surface normals and directional illumination.
@@ -35,7 +37,7 @@ const {canvas, renderMs, markCount, recipeBytes} = engine.render(recipe, {
 });
 document.body.append(canvas);
 ```
-`generateCommands(recipe, options)` produces serializable drawing commands without requiring a DOM. It validates recipe and options even if imported from a saved JSON file. Recipe schema version remains 1. New recipes default to version 3 for the six projected templates; all other templates default to version 2. Versions 1 and 2 retain their existing geometry and marks. The optional light overrides are `lightAngle` and `lightElevation` for versions 2 and 3. Version 3 adds `cameraAzimuth` and `cameraElevation` overrides and a `bulge` parameter (effective on barrel/whiskey); its width and height act in world space. Use `view: "wireframe"` as a render option, not a saved recipe field. The legacy hatch angle override has no effect on projected surfaces; the lab disables it. The optional `overrides` object stores supported style adjustments. The 32–1024 pixel output range is validated; the lab offers four standard sizes. Width/height are geometry scales, and wear affects wood-grain detail. The renderer draws only generated code commands; the benchmark images are not runtime assets. The optional goods adapter caches generated PNG URLs. The engine itself remains uncached and stateless.
+`generateCommands(recipe, options)` produces serializable drawing commands without requiring a DOM. It validates recipe and options even if imported from a saved JSON file. Recipe schema version remains 1. New recipes default to version 4 for barrel and whiskey, version 3 for the other four projected templates, and version 2 otherwise. Explicit versions 1–3 retain their existing geometry and marks. The optional light overrides are `lightAngle` and `lightElevation` for versions 2–4. Versions 3 and 4 support `cameraAzimuth` and `cameraElevation` overrides and a `bulge` parameter (effective on barrel/whiskey); their width and height act in world space. Use `view: "wireframe"` as a render option, not a saved recipe field. The legacy hatch angle override has no effect on projected surfaces; the lab disables it. The optional `overrides` object stores supported style adjustments. The 32–1024 pixel output range is validated; the lab offers four standard sizes. Width/height are geometry scales, and wear affects wood-grain detail. The renderer draws only generated code commands; the benchmark images are not runtime assets. The optional goods adapter caches generated PNG URLs. The engine itself remains uncached and stateless.
 
 ## Game integration
 The 20 production entries match the actual D2D goods IDs in Frontier-Freight. Run [integration-demo.html](integration-demo.html) for the actual 40px inventory display size, backed by 80px renders.
@@ -59,4 +61,4 @@ Run `npm test` or `node --test tests/engine.test.js` (Node 22+ recommended). No 
 Optional browser smoke test: `python tests/browser-smoke.py` with Python Playwright and a working Chromium, while the server runs. CI installs the browser separately from the runtime and runs on pushes to main, PRs, and manual dispatch. Optional visual audits: `node tests/sprint3-audit.mjs` (current), `node tests/sprint2-audit.mjs` and `node tests/visual-audit.mjs` (legacy) with Sharp available as a development-only dependency. The shipped engine and lab do not use Sharp or Playwright. See SPRINT_03.md for test results and limitations.
 
 ## Next step
-Review the [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp) and the [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions). See EngravingProject.md for the roadmap and SPRINT_03.md for this handoff. See [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp) and [handoff](SPRINT_035.md). Sprint 3.6 requalifies the remaining commodities before modular buildings and vehicles.
+Review the [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp) and the [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions). See EngravingProject.md for the roadmap and SPRINT_03.md for this handoff. See [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp) and [handoff](SPRINT_035.md). See the [barrel shading proof](benchmarks/barrel-shading.webp) and [shading handoff](SPRINT_035_SHADING.md). Sprint 3.6 requalifies the remaining commodities before modular buildings and vehicles.

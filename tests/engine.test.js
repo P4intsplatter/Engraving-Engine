@@ -118,7 +118,7 @@ test('barrel symmetric ring geometry, circular section, touching parallel logs',
 });
 test('projected geometry controls, inspector, and versions remain deterministic and bounded',()=>{
  for(const t of ['barrel','goods-gateway_whiskey','goods-pine_timber','cylinder','cone']){
-  const r=defaultRecipe(t);assert.equal(r.templateVersion,3);
+  const r=defaultRecipe(t);assert.equal(r.templateVersion,['barrel','goods-gateway_whiskey'].includes(t)?4:3);
   const a=e.generateCommands(r,{width:80}),w=e.generateCommands(r,{width:80,view:'wireframe'});
   assert.ok(w.commands.some(c=>c.op==='stroke'));assert.ok(!w.commands.some(c=>c.op==='fill'));
   assert.notDeepEqual(a.commands,w.commands);
@@ -147,4 +147,40 @@ test('convex extrusion has six consistent planar faces and a renderable wirefram
  const r=defaultRecipe('cube');assert.equal(r.templateVersion,3);
  assert.ok(e.generateCommands(r).markCount>10);
  assert.equal(e.generateCommands(r,{view:'wireframe'}).markCount,6);
+});
+
+import {surfaceField,revolvedNormal,toneAt,projectedRuns} from '../src/primitives/surface-engraving.js';
+test('14 version-3 command hashes are unchanged, including both reported light elevations',()=>{
+ for(const {recipe,size,hash} of JSON.parse(readFileSync(new URL('./sprint35-hashes.json',import.meta.url),'utf8'))){
+  assert.equal(createHash('sha256').update(JSON.stringify(e.generateCommands(recipe,{width:size}).commands)).digest('hex'),hash);
+ }
+});
+test('barrel v4 keeps grain, stave joints, and projected construction invariant through a light sweep',()=>{
+ const r=defaultRecipe('barrel'),s=projectedSolids('barrel',r.params)[0],cam=camera(-105,25);
+ const style={...profiles.copperplate,density:1.85,weight:.95};
+ const ctx={seed:r.seed,style,lod:1,wear:r.params.wear};
+ const a=surfaceField(s,{...ctx,light:lightVector(-110,30)}),b=surfaceField(s,{...ctx,light:lightVector(-110,57)});
+ assert.deepEqual(a,b);
+ assert.notDeepEqual(a,surfaceField(s,{...ctx,seed:r.seed+1}));
+ for(const mark of a.primary){near(mark.uv[0][0],s.sections[0][0]);near(mark.uv.at(-1)[0],s.sections.at(-1)[0]);}
+ const recipes=[15,30,57,75].map(lightElevation=>({...r,overrides:{cameraAzimuth:-105,cameraElevation:25,lightAngle:-110,lightElevation,density:1.85,weight:.95}}));
+ const renders=recipes.map(r=>e.generateCommands(r));
+ const shape=g=>g.commands.filter(c=>c.op==='clip');
+ for(const g of renders){assert.deepEqual(shape(g),shape(renders[0]));assert.ok(g.markCount>100);assert.ok(!/NaN|Infinity/.test(JSON.stringify(g.commands)));}
+ assert.notDeepEqual(renders[1].commands,renders[2].commands);
+ assert.deepEqual(e.generateCommands(recipes[1],{view:'wireframe'}).commands,e.generateCommands(recipes[2],{view:'wireframe'}).commands);
+ const v3=defaultRecipe('barrel','copperplate',18472,3);assert.deepEqual(e.generateCommands(v3,{view:'wireframe'}).commands,e.generateCommands(r,{view:'wireframe'}).commands);
+ assert.throws(()=>e.generateCommands(defaultRecipe('goods-pine_timber','copperplate',18472,4)));
+});
+test('revolved normals include axial slope and tone varies continuously with light',()=>{
+ const s=projectedSolids('barrel',defaultRecipe('barrel').params)[0],cam=camera(-105,25),a=-1.8;
+ assert.ok(dot(revolvedNormal(s,65,a),s.axis)>0.15);
+ assert.ok(dot(revolvedNormal(s,-65,a),s.axis)<-.15);
+ near(dot(revolvedNormal(s,0,a),s.axis),0);
+ for(const z of [-75,0,75])for(const angle of [-2.8,-1.8,-.8]){
+  let prev=toneAt(s,cam,lightVector(-110,15),z,angle);
+  for(let el=18;el<=75;el+=3){const next=toneAt(s,cam,lightVector(-110,el),z,angle);assert.ok(Math.abs(next-prev)<.06);prev=next;}
+ }
+ const field=surfaceField(s,{seed:18472,style:profiles.copperplate,lod:1,wear:.2});
+ assert.ok(field.primary.some(m=>projectedRuns(s,cam,m.uv).some(run=>run[0][0]===-80&&run.at(-1)[0]===80)));
 });
