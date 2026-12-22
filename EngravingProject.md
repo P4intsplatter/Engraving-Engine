@@ -329,7 +329,8 @@ Milestones are ordered by dependency. Complete the acceptance checks or explicit
 - [x] Corrected barrel, whiskey, timber, cylinder, cone, and cube templates use version 3; explicit v1 and v2 recipes remain reproducible.
 - [x] Camera azimuth/elevation, physical proportions, and barrel bulge editable; construction wireframe selectable.
 - [x] Numerical geometry tests, old-command hash checks, and diagnostic before/after sheet.
-- [ ] Chromium smoke verification and visual acceptance of corrected reference specimens.
+- [x] Chromium smoke verification (GitHub Actions run 51182563970).
+- [ ] Visual acceptance of corrected reference specimens.
 
 **Deliverable:** Version 0.3.5 geometry proof. Geometry accuracy is a separate gate from engraving quality; neither deterministic output nor a passing raster test alone proves visual usability.
 
