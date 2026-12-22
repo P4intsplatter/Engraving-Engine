@@ -1,0 +1,546 @@
+{
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+  "rows": [
+    {
+      "id": "hard_tack",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 3.7999999999956344,
+          "inkPixels": 267
+        },
+        {
+          "size": 80,
+          "renderMs": 6,
+          "inkPixels": 568
+        },
+        {
+          "size": 128,
+          "renderMs": 2,
+          "inkPixels": 1043
+        },
+        {
+          "size": 256,
+          "renderMs": 2.7000000000043656,
+          "inkPixels": 5587
+        }
+      ],
+      "coldMs": 2.7999999999956344,
+      "cachedMs": 0.10000000000582077
+    },
+    {
+      "id": "cornmeal",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 5.299999999995634,
+          "inkPixels": 286
+        },
+        {
+          "size": 80,
+          "renderMs": 5.099999999998545,
+          "inkPixels": 773
+        },
+        {
+          "size": 128,
+          "renderMs": 5.299999999995634,
+          "inkPixels": 1696
+        },
+        {
+          "size": 256,
+          "renderMs": 14.5,
+          "inkPixels": 8912
+        }
+      ],
+      "coldMs": 4.899999999994179,
+      "cachedMs": 0
+    },
+    {
+      "id": "salt_pork",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.0999999999985448,
+          "inkPixels": 194
+        },
+        {
+          "size": 80,
+          "renderMs": 1.1999999999970896,
+          "inkPixels": 645
+        },
+        {
+          "size": 128,
+          "renderMs": 2,
+          "inkPixels": 1561
+        },
+        {
+          "size": 256,
+          "renderMs": 3.1999999999970896,
+          "inkPixels": 5906
+        }
+      ],
+      "coldMs": 2.3000000000029104,
+      "cachedMs": 0
+    },
+    {
+      "id": "dried_beans",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 2.1999999999970896,
+          "inkPixels": 313
+        },
+        {
+          "size": 80,
+          "renderMs": 3.400000000001455,
+          "inkPixels": 823
+        },
+        {
+          "size": 128,
+          "renderMs": 4.69999999999709,
+          "inkPixels": 1770
+        },
+        {
+          "size": 256,
+          "renderMs": 13.599999999998545,
+          "inkPixels": 8996
+        }
+      ],
+      "coldMs": 5.5,
+      "cachedMs": 0
+    },
+    {
+      "id": "coffee_beans",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 2.5,
+          "inkPixels": 309
+        },
+        {
+          "size": 80,
+          "renderMs": 3.8000000000029104,
+          "inkPixels": 836
+        },
+        {
+          "size": 128,
+          "renderMs": 5,
+          "inkPixels": 1752
+        },
+        {
+          "size": 256,
+          "renderMs": 10.599999999998545,
+          "inkPixels": 8746
+        }
+      ],
+      "coldMs": 6.399999999994179,
+      "cachedMs": 0.10000000000582077
+    },
+    {
+      "id": "canned_peaches",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 9.39999999999418,
+          "inkPixels": 177
+        },
+        {
+          "size": 80,
+          "renderMs": 10.599999999998545,
+          "inkPixels": 527
+        },
+        {
+          "size": 128,
+          "renderMs": 13.299999999995634,
+          "inkPixels": 1120
+        },
+        {
+          "size": 256,
+          "renderMs": 16.799999999995634,
+          "inkPixels": 5170
+        }
+      ],
+      "coldMs": 11.599999999998545,
+      "cachedMs": 0
+    },
+    {
+      "id": "iron_ore",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 9.599999999998545,
+          "inkPixels": 260
+        },
+        {
+          "size": 80,
+          "renderMs": 8.900000000001455,
+          "inkPixels": 825
+        },
+        {
+          "size": 128,
+          "renderMs": 10.30000000000291,
+          "inkPixels": 1840
+        },
+        {
+          "size": 256,
+          "renderMs": 11.19999999999709,
+          "inkPixels": 8364
+        }
+      ],
+      "coldMs": 10.5,
+      "cachedMs": 0
+    },
+    {
+      "id": "copper_ingots",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.5999999999985448,
+          "inkPixels": 365
+        },
+        {
+          "size": 80,
+          "renderMs": 1.5999999999985448,
+          "inkPixels": 1073
+        },
+        {
+          "size": 128,
+          "renderMs": 2.599999999998545,
+          "inkPixels": 1893
+        },
+        {
+          "size": 256,
+          "renderMs": 3.5,
+          "inkPixels": 10051
+        }
+      ],
+      "coldMs": 2.6999999999970896,
+      "cachedMs": 0
+    },
+    {
+      "id": "silver_bullion",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 0.8000000000029104,
+          "inkPixels": 216
+        },
+        {
+          "size": 80,
+          "renderMs": 1.5,
+          "inkPixels": 351
+        },
+        {
+          "size": 128,
+          "renderMs": 1,
+          "inkPixels": 660
+        },
+        {
+          "size": 256,
+          "renderMs": 1.5,
+          "inkPixels": 5273
+        }
+      ],
+      "coldMs": 1.6999999999970896,
+      "cachedMs": 0
+    },
+    {
+      "id": "gold_dust",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.7999999999956344,
+          "inkPixels": 221
+        },
+        {
+          "size": 80,
+          "renderMs": 2.6999999999970896,
+          "inkPixels": 623
+        },
+        {
+          "size": 128,
+          "renderMs": 3.8000000000029104,
+          "inkPixels": 1272
+        },
+        {
+          "size": 256,
+          "renderMs": 5.5,
+          "inkPixels": 6921
+        }
+      ],
+      "coldMs": 4.799999999995634,
+      "cachedMs": 0
+    },
+    {
+      "id": "pine_timber",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 15.5,
+          "inkPixels": 285
+        },
+        {
+          "size": 80,
+          "renderMs": 16.5,
+          "inkPixels": 681
+        },
+        {
+          "size": 128,
+          "renderMs": 19.400000000001455,
+          "inkPixels": 1311
+        },
+        {
+          "size": 256,
+          "renderMs": 28.5,
+          "inkPixels": 9986
+        }
+      ],
+      "coldMs": 20.400000000001455,
+      "cachedMs": 0
+    },
+    {
+      "id": "cedar_shingles",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 3.2000000000043656,
+          "inkPixels": 325
+        },
+        {
+          "size": 80,
+          "renderMs": 4.599999999998545,
+          "inkPixels": 1014
+        },
+        {
+          "size": 128,
+          "renderMs": 3.7000000000043656,
+          "inkPixels": 1766
+        },
+        {
+          "size": 256,
+          "renderMs": 6.099999999998545,
+          "inkPixels": 8347
+        }
+      ],
+      "coldMs": 4.900000000001455,
+      "cachedMs": 0
+    },
+    {
+      "id": "wagon_spokes",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 2,
+          "inkPixels": 472
+        },
+        {
+          "size": 80,
+          "renderMs": 2.099999999998545,
+          "inkPixels": 1129
+        },
+        {
+          "size": 128,
+          "renderMs": 2.900000000001455,
+          "inkPixels": 2163
+        },
+        {
+          "size": 256,
+          "renderMs": 9.900000000001455,
+          "inkPixels": 9542
+        }
+      ],
+      "coldMs": 5.599999999998545,
+      "cachedMs": 0
+    },
+    {
+      "id": "redwood_planks",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.8000000000029104,
+          "inkPixels": 402
+        },
+        {
+          "size": 80,
+          "renderMs": 2.2999999999956344,
+          "inkPixels": 942
+        },
+        {
+          "size": 128,
+          "renderMs": 3.3000000000029104,
+          "inkPixels": 2030
+        },
+        {
+          "size": 256,
+          "renderMs": 4.299999999995634,
+          "inkPixels": 10167
+        }
+      ],
+      "coldMs": 3.3000000000029104,
+      "cachedMs": 0
+    },
+    {
+      "id": "canvas_bolt",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 11.5,
+          "inkPixels": 321
+        },
+        {
+          "size": 80,
+          "renderMs": 12.5,
+          "inkPixels": 719
+        },
+        {
+          "size": 128,
+          "renderMs": 16,
+          "inkPixels": 1405
+        },
+        {
+          "size": 256,
+          "renderMs": 22,
+          "inkPixels": 10557
+        }
+      ],
+      "coldMs": 14.099999999998545,
+      "cachedMs": 0
+    },
+    {
+      "id": "denim_bolts",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 14,
+          "inkPixels": 610
+        },
+        {
+          "size": 80,
+          "renderMs": 19.39999999999418,
+          "inkPixels": 1646
+        },
+        {
+          "size": 128,
+          "renderMs": 23.19999999999709,
+          "inkPixels": 3637
+        },
+        {
+          "size": 256,
+          "renderMs": 32.69999999999709,
+          "inkPixels": 19876
+        }
+      ],
+      "coldMs": 21.099999999998545,
+      "cachedMs": 0
+    },
+    {
+      "id": "wool_blankets",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.8000000000029104,
+          "inkPixels": 510
+        },
+        {
+          "size": 80,
+          "renderMs": 2.1999999999970896,
+          "inkPixels": 1658
+        },
+        {
+          "size": 128,
+          "renderMs": 4,
+          "inkPixels": 3157
+        },
+        {
+          "size": 256,
+          "renderMs": 3.599999999998545,
+          "inkPixels": 15277
+        }
+      ],
+      "coldMs": 3.7000000000043656,
+      "cachedMs": 0
+    },
+    {
+      "id": "picks_shovels",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 1.5,
+          "inkPixels": 161
+        },
+        {
+          "size": 80,
+          "renderMs": 1.9000000000014552,
+          "inkPixels": 419
+        },
+        {
+          "size": 128,
+          "renderMs": 2.7000000000043656,
+          "inkPixels": 818
+        },
+        {
+          "size": 256,
+          "renderMs": 4.299999999995634,
+          "inkPixels": 3566
+        }
+      ],
+      "coldMs": 2.7000000000043656,
+      "cachedMs": 0
+    },
+    {
+      "id": "gateway_whiskey",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 33.799999999995634,
+          "inkPixels": 378
+        },
+        {
+          "size": 80,
+          "renderMs": 39.19999999999709,
+          "inkPixels": 1005
+        },
+        {
+          "size": 128,
+          "renderMs": 47.799999999995634,
+          "inkPixels": 2056
+        },
+        {
+          "size": 256,
+          "renderMs": 69.60000000000582,
+          "inkPixels": 9912
+        }
+      ],
+      "coldMs": 43.299999999995634,
+      "cachedMs": 0
+    },
+    {
+      "id": "bituminous_coal",
+      "times": [
+        {
+          "size": 40,
+          "renderMs": 10.200000000004366,
+          "inkPixels": 312
+        },
+        {
+          "size": 80,
+          "renderMs": 7.799999999995634,
+          "inkPixels": 1170
+        },
+        {
+          "size": 128,
+          "renderMs": 13.80000000000291,
+          "inkPixels": 2775
+        },
+        {
+          "size": 256,
+          "renderMs": 14.5,
+          "inkPixels": 11235
+        }
+      ],
+      "coldMs": 18.700000000004366,
+      "cachedMs": 0
+    }
+  ],
+  "cacheBytes": 392364
+}
