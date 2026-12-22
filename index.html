@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engraving Laboratory</title><link rel="stylesheet" href="lab/laboratory.css"></head>
+<body>
+<header><div class="brand"><span class="seal" aria-hidden="true">E</span><div><h1>Engraving Laboratory</h1><p>Dust to Dollars · Procedural illustration workshop</p></div></div><span class="edition">Sprint I · 0.1</span></header>
+<main>
+<section class="workspace" aria-label="Illustration workspace">
+  <div class="sheet-head"><div><h2 id="plate-title">Wooden barrel</h2><span id="plate-meta"></span></div><div class="actions"><button id="png">Export PNG</button><button id="json">Export recipe</button></div></div>
+  <div class="plate"><div class="mat" id="preview"></div></div>
+  <div class="metrics"><div><span>Render</span><strong id="time">—</strong></div><div><span>Ink marks</span><strong id="marks">—</strong></div><div><span>Recipe</span><strong id="bytes">—</strong></div><div><span>Resolution</span><strong id="dims">—</strong></div></div>
+  <div class="collection"><h2>Specimen collection</h2><div class="specimens" id="specimens"></div></div>
+</section>
+<aside class="settings">
+  <h2>Plate settings</h2>
+  <label>Engraving style<select id="style"><option value="copperplate">Fine copperplate</option><option value="newspaper">Newspaper engraving</option><option value="woodcut">Bold woodcut</option></select></label>
+  <label>Seed<div class="seed-row"><input id="seed" type="number" min="0" max="4294967295" step="1" value="18472"><button id="new-seed" title="Generate a new seed">New seed</button></div></label>
+  <label>Resolution<select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label>
+  <label>Background<select id="background"><option value="paper">Antique paper</option><option value="transparent">Transparent outside object</option></select></label>
+  <hr><h2>Mark making</h2><div id="sliders"></div><button class="subtle" id="reset">Reset style & scale</button>
+  <hr><div class="row"><h2>Recipe</h2><button class="link" id="copy">Copy</button></div>
+  <textarea id="recipe" rows="10" spellcheck="false" aria-label="Illustration recipe JSON"></textarea>
+  <div class="actions"><button id="apply">Apply recipe</button><label class="file-button">Import JSON<input id="import" type="file" accept=".json,application/json"></label></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</aside>
+</main>
+<script type="module" src="lab/laboratory.js"></script>
+</body></html>

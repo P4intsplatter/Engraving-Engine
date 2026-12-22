@@ -1,0 +1,133 @@
+{
+  "environment": "Node v24.24.0; generation only; 30 repeated runs per cell; raster audit via sharp/librsvg, not Canvas",
+  "stats": [
+    {
+      "template": "sphere",
+      "size": 64,
+      "marks": 1934,
+      "recipeBytes": 152,
+      "generationMedianMs": 6.39,
+      "generationP95Ms": 15.79
+    },
+    {
+      "template": "sphere",
+      "size": 128,
+      "marks": 3267,
+      "recipeBytes": 152,
+      "generationMedianMs": 5.64,
+      "generationP95Ms": 24.64
+    },
+    {
+      "template": "sphere",
+      "size": 256,
+      "marks": 5756,
+      "recipeBytes": 152,
+      "generationMedianMs": 7.55,
+      "generationP95Ms": 27.85
+    },
+    {
+      "template": "sphere",
+      "size": 512,
+      "marks": 5756,
+      "recipeBytes": 152,
+      "generationMedianMs": 7.2,
+      "generationP95Ms": 77.36
+    },
+    {
+      "template": "barrel",
+      "size": 64,
+      "marks": 3719,
+      "recipeBytes": 152,
+      "generationMedianMs": 7.14,
+      "generationP95Ms": 16.7
+    },
+    {
+      "template": "barrel",
+      "size": 128,
+      "marks": 5456,
+      "recipeBytes": 152,
+      "generationMedianMs": 7.51,
+      "generationP95Ms": 15.22
+    },
+    {
+      "template": "barrel",
+      "size": 256,
+      "marks": 8031,
+      "recipeBytes": 152,
+      "generationMedianMs": 11.28,
+      "generationP95Ms": 28.81
+    },
+    {
+      "template": "barrel",
+      "size": 512,
+      "marks": 8031,
+      "recipeBytes": 152,
+      "generationMedianMs": 25.34,
+      "generationP95Ms": 64.16
+    },
+    {
+      "template": "crate",
+      "size": 64,
+      "marks": 2473,
+      "recipeBytes": 151,
+      "generationMedianMs": 3.05,
+      "generationP95Ms": 9.02
+    },
+    {
+      "template": "crate",
+      "size": 128,
+      "marks": 3624,
+      "recipeBytes": 151,
+      "generationMedianMs": 3.81,
+      "generationP95Ms": 10.84
+    },
+    {
+      "template": "crate",
+      "size": 256,
+      "marks": 5309,
+      "recipeBytes": 151,
+      "generationMedianMs": 6.3,
+      "generationP95Ms": 17.84
+    },
+    {
+      "template": "crate",
+      "size": 512,
+      "marks": 5309,
+      "recipeBytes": 151,
+      "generationMedianMs": 8.71,
+      "generationP95Ms": 13.32
+    },
+    {
+      "template": "sack",
+      "size": 64,
+      "marks": 1768,
+      "recipeBytes": 150,
+      "generationMedianMs": 3.13,
+      "generationP95Ms": 8.52
+    },
+    {
+      "template": "sack",
+      "size": 128,
+      "marks": 2817,
+      "recipeBytes": 150,
+      "generationMedianMs": 4.95,
+      "generationP95Ms": 8.73
+    },
+    {
+      "template": "sack",
+      "size": 256,
+      "marks": 4633,
+      "recipeBytes": 150,
+      "generationMedianMs": 5.58,
+      "generationP95Ms": 7.23
+    },
+    {
+      "template": "sack",
+      "size": 512,
+      "marks": 4633,
+      "recipeBytes": 150,
+      "generationMedianMs": 6.22,
+      "generationP95Ms": 14.83
+    }
+  ]
+}

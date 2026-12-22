@@ -1,0 +1,27 @@
+import {validateRecipe,validateOptions,profiles,defaultRecipe,templates} from './core/recipe.js';
+import {Drawing} from './core/commands.js';
+import {objects} from './templates/objects.js';
+import {renderCanvas} from './renderers/canvas.js';
+export {defaultRecipe,profiles,templates,validateRecipe};
+export const ENGINE_VERSION='0.1.0-alpha.1';
+export class EngravingEngine {
+  validateRecipe(recipe){return validateRecipe(recipe);}
+  generateCommands(recipe,options={}){
+    const r=validateRecipe(recipe),o=validateOptions(options);
+    const style={...profiles[r.style],...r.overrides};
+    const d=new Drawing();
+    const lod=Math.max(1,Math.pow(256/Math.min(o.width,o.height),.56));
+    // Keep the picture inside the plate at all supported scale variants.
+    const sx=r.params.width,sy=r.params.height;
+    d.group(null,()=>{d.transform(128*(1-sx),128*(1-sy),sx,sy);
+      objects[r.template](d,{style,seed:r.seed,lod,wear:r.params.wear});
+    });
+    return {commands:d.commands,markCount:d.markCount,recipe:r,options:o,style};
+  }
+  render(recipe,options={}){
+    const start=performance.now();const g=this.generateCommands(recipe,options);
+    const generated=performance.now();const canvas=renderCanvas(g.commands,g.options,g.style);
+    const end=performance.now();
+    return {canvas,width:g.options.width,height:g.options.height,renderMs:end-start,generationMs:generated-start,drawingMs:end-generated,markCount:g.markCount,commandCount:g.commands.length,recipeBytes:new TextEncoder().encode(JSON.stringify(g.recipe)).length,cacheHit:false};
+  }
+}

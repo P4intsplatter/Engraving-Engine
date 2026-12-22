@@ -1,0 +1,17 @@
+✔ seed derivation and random stream repeat; components differ (4.65964ms)
+✔ sphere deterministic, nonempty, balanced clips and finite data (137.50137ms)
+✔ barrel deterministic, nonempty, balanced clips and finite data (172.560185ms)
+✔ crate deterministic, nonempty, balanced clips and finite data (100.903908ms)
+✔ sack deterministic, nonempty, balanced clips and finite data (100.372516ms)
+✔ styles alter marks and retain template (85.031149ms)
+✔ invalid recipes and options rejected (1.001344ms)
+✔ recipe canonicalization and geometry controls (141.010497ms)
+✔ Canvas adapter executes complete draw stream and reports diagnostics using test doubles (42.826467ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1400.063685
