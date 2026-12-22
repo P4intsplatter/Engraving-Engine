@@ -13,7 +13,7 @@ Version 0.3.0-alpha.1. Scope: M3 production collection and real-browser CI.
 
 ## Browser gate
 
-Production CI checks 20 goods at 40/80/128 pixels, validating nonempty opaque ink, transparent corners, repeatable Canvas PNGs, cache hits, selection/import/export, responsive layout, and demo image loading. Browser timings and screenshots are uploaded as workflow artifacts. Consult the latest CI result; this handoff is written before the production run concludes.
+Production CI checks 20 goods at 40/80/128 pixels, validating nonempty opaque ink, transparent corners, repeatable Canvas PNGs, cache hits, selection/import/export, responsive layout, and demo image loading. Browser timings and screenshots are uploaded as workflow artifacts. **Passed** in [production run 51179660471](https://github.com/P4intsplatter/Engraving-Engine/actions/runs/51179660471), including all 60 real Canvas size/commodity combinations and repeated raster checks. The CI runner reported median first-render timings of 1.70 ms at 40 px, 2.15 ms at 80 px, and 3.20 ms at 128 px across the 20 goods. Slowest observed 80 px render was 5.0 ms. Cached lookups were below the timer resolution at median; the cache retained approximately 382 KiB of encoded strings. These timings are a single CI-run baseline, not guarantees on player hardware.
 
 ## Size comparison (20 goods, 80px)
 | Metric | Bytes |
@@ -31,4 +31,4 @@ The engine's total raw storage is only slightly lower than the existing simple S
 - The actual game repository was inspected for catalog IDs and integration hooks, but **not changed**. The integration demo and adapter provide a low-risk staging step before connecting them to the game.
 - Some similar goods rely on their label for distinction at 40px, e.g. copper/silver or beans/coffee. Material style and detail are still simplified relative to fine historical engravings.
 - The engine intentionally retains legacy versions. No runtime SVG backend, persistent cache, portraits, or landscapes. Cold renders are synchronous; schedule/batch initial requests or reuse adapter cache, rather than redraw each frame.
-- Production browser run result, benchmark data and subjective visual approval must be reviewed before expanding.
+- Real Chromium tests passed; subjective visual approval and performance on player hardware remain open.
