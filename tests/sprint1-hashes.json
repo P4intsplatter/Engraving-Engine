@@ -1,0 +1,410 @@
+[
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "8497cd06460450a9f380f7fb03fd93f694b9d599b2b72279b96080f62227a25f"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "a4f587585ac24fd3ca42a62117dd27c2ef643629d88aa1d4910a2beb93c5a9a4"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "11eba4f72d4a41001a7195305e3b7f3360d046e34959adc39fa6a6d35c425b6b"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "057f4980f3e3f34917cb3cac647ca9ba801dfaf4c9aaaad9f96a711a2e182396"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "6738a358c40440279bc94a13f1b68a0865d8aa3ce9e491bffd8e44aa10cbd612"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sphere",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "7032bac2caa56c4d200662ffd0072e48665041822363e6f5e93ecf44a18ab8ce"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "cd3212cca1d8ec642861f1b3b05a60fa3b8c0bcf7ff46aef2312d8a4d21f07e1"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "70b10410fc1782dbf9b2f86bb3d3ddf4b2c3975e5e23a264990509e6080c1ab8"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "2cc4cb47cf859b78054e6d1257ee878be343c7786f812122d0ed0423a58ec193"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "76418fa7685042b8e4c48e17600da3636b5b245122c47e9cc6e8cd37b587bbee"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "0b903d225e23ec544f9fe86f0034b527b6779e6e5838e3d25175637c7e85a403"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "9a8a08cafca3b272079e4e08a3b3f27d81026dcc308ac70d584f0b8d1c598e12"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "cf0ab9d8b7f2ac82fd2ac2be4c90032b350a977fdfa2e383c32c3a36649f6d18"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "3f95c8369a5235cc3a47f8ce8f2ac7c91d80d7b3ff3c20cb5ef01a6047039b07"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "dc62a200b9bf9b65ebcb456e7d8200e8a45d8fdadf904eae2be185d2d527c428"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "c7aa68e2338f024376cdcfd5ae3f2fd77da23c80ea73dc39351f3314e02500f2"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "d6f306e0b6f3293fc65c5b088d70dfb5b690597722a54bfcdd219603c6be52ed"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "crate",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "e9a82c2d10890f5f20eda7013fb32f36e9a61908749b3fdac24d889c7d340729"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "92bb459ce544e192b1a1722b5e44c27525850a6beacf571881fc1197188a8e15"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "0447fd2eb79ee3c5ffe60d773fa66941d02bf9c2b2566a3bfe931db5e97cf08f"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "bb7a4bc7ffddd72ba1cf0052d85fe4b25c67e986c10444acd50ecfb383f6196e"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "newspaper",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "26d2067d39ed5ee9f7f0c8ac1d4d7f47684ef3ff37e0828f0580aead94e8904b"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 64,
+    "hash": "3eb8c6f596c4de705342621cf2cd4cd5af507eb15f125cc341288866dc4d5205"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "sack",
+      "templateVersion": 1,
+      "seed": 18472,
+      "style": "woodcut",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "a463b09d76a5445674f85372b5254ecd17c1c23ce8e4a442af3b6522d1ff2d00"
+  }
+]

@@ -16,6 +16,17 @@ with sync_playwright() as p:
     for name in ["sphere","barrel","crate","sack"]:
         page.locator(f'[data-template="{name}"]').click()
         assert name in page.locator("#recipe").input_value()
+    page.locator("#version").select_option("1")
+    assert '"templateVersion": 1' in page.locator("#recipe").input_value()
+    assert page.locator("#lightAngle").is_disabled()
+    page.locator("#version").select_option("2")
+    assert '"templateVersion": 2' in page.locator("#recipe").input_value()
+    page.locator("#lightAngle").fill("-45")
+    page.locator("#recipe").wait_for()
+    page.wait_for_function("document.querySelector('#recipe').value.includes('\"lightAngle\": -45')")
+    page.locator("#study").select_option("study-iron")
+    assert "study-iron" in page.locator("#recipe").input_value()
+    page.locator('[data-template="barrel"]').click()
     page.locator("#resolution").select_option("64")
     assert page.locator("#preview canvas").get_attribute("width") == "64"
     page.locator("#resolution").select_option("256")

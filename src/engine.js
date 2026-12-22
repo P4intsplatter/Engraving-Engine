@@ -1,9 +1,12 @@
-import {validateRecipe,validateOptions,profiles,defaultRecipe,templates} from './core/recipe.js';
+import {validateRecipe,validateOptions,profiles,defaultRecipe,templates,studyTemplates,lightDefaults} from './core/recipe.js';
 import {Drawing} from './core/commands.js';
 import {objects} from './templates/objects.js';
+import {objects as refinedObjects} from './templates/objects-v2.js';
+import {studies} from './templates/studies.js';
+import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
-export {defaultRecipe,profiles,templates,validateRecipe};
-export const ENGINE_VERSION='0.1.0-alpha.1';
+export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,validateRecipe};
+export const ENGINE_VERSION='0.2.0-alpha.1';
 export class EngravingEngine {
   validateRecipe(recipe){return validateRecipe(recipe);}
   generateCommands(recipe,options={}){
@@ -14,7 +17,9 @@ export class EngravingEngine {
     // Keep the picture inside the plate at all supported scale variants.
     const sx=r.params.width,sy=r.params.height;
     d.group(null,()=>{d.transform(128*(1-sx),128*(1-sy),sx,sy);
-      objects[r.template](d,{style,seed:r.seed,lod,wear:r.params.wear});
+      const template=r.templateVersion===1?objects[r.template]:(refinedObjects[r.template]??studies[r.template]);
+      const light=lightVector(r.overrides.lightAngle??lightDefaults.lightAngle,r.overrides.lightElevation??lightDefaults.lightElevation);
+      template(d,{style,seed:r.seed,lod,wear:r.params.wear,light});
     });
     return {commands:d.commands,markCount:d.markCount,recipe:r,options:o,style};
   }

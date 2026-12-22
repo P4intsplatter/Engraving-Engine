@@ -1,0 +1,21 @@
+✔ seed derivation and random stream repeat; components differ (2.756488ms)
+✔ sphere deterministic, nonempty, balanced clips and finite data (199.354323ms)
+✔ barrel deterministic, nonempty, balanced clips and finite data (282.457802ms)
+✔ crate deterministic, nonempty, balanced clips and finite data (95.226815ms)
+✔ sack deterministic, nonempty, balanced clips and finite data (212.27809ms)
+✔ styles alter marks and retain template (240.133614ms)
+✔ invalid recipes and options rejected (3.142949ms)
+✔ recipe canonicalization and geometry controls (178.850514ms)
+✔ Canvas adapter executes complete draw stream and reports diagnostics using test doubles (126.131494ms)
+✔ all 24 Sprint 1 command hashes remain exactly compatible (350.974497ms)
+✔ lighting rotates tonal response without moving the surface (28.671065ms)
+✔ all surface/material studies render deterministic nonempty commands and stay version 2 (127.299642ms)
+✔ version and lighting ranges enforced; old recipe cannot silently acquire new controls (0.522173ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2106.463357

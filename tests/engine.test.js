@@ -22,3 +22,37 @@ test('Canvas adapter executes complete draw stream and reports diagnostics using
    }
  }finally{delete globalThis.document;delete globalThis.Path2D;}
 });
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {studyTemplates} from '../src/engine.js';
+import {lightVector,sphereNormal,surfaceTone} from '../src/core/surfaces.js';
+test('all 24 Sprint 1 command hashes remain exactly compatible',()=>{
+ const cases=JSON.parse(readFileSync(new URL('./sprint1-hashes.json',import.meta.url),'utf8'));
+ for(const {recipe,size,hash} of cases){
+  const actual=createHash('sha256').update(JSON.stringify(e.generateCommands(recipe,{width:size}).commands)).digest('hex');
+  assert.equal(actual,hash,recipe.template+' '+recipe.style+' '+size);
+ }
+});
+test('lighting rotates tonal response without moving the surface',()=>{
+ const a=lightVector(-135,48),b=lightVector(-45,48),left=sphereNormal(60,118,125,118,89),right=sphereNormal(190,118,125,118,89);
+ assert.ok(surfaceTone(left,a)<surfaceTone(right,a));
+ assert.ok(surfaceTone(left,b)>surfaceTone(right,b));
+ const r=defaultRecipe('sphere');
+ const g=e.generateCommands(r),h=e.generateCommands({...r,overrides:{lightAngle:-45}});
+ assert.notDeepEqual(g.commands,h.commands);
+ assert.ok(g.commands.some(c=>c.op==='clip'&&c.path.includes('89')));
+ assert.equal(g.commands.find(c=>c.op==='clip'&&c.path.includes('89')).path,h.commands.find(c=>c.op==='clip'&&c.path.includes('89')).path);
+});
+test('all surface/material studies render deterministic nonempty commands and stay version 2',()=>{
+ for(const t of studyTemplates){
+  const r=defaultRecipe(t),a=e.generateCommands(r,{width:128}),b=e.generateCommands(r,{width:128});
+  assert.ok(a.markCount>0,t);assert.deepEqual(a.commands,b.commands,t);
+  assert.throws(()=>e.generateCommands({...r,templateVersion:1}));
+ }
+});
+test('version and lighting ranges enforced; old recipe cannot silently acquire new controls',()=>{
+ const r=defaultRecipe('sphere');
+ for(const overrides of [{lightAngle:181},{lightElevation:0},{lightAngle:NaN}])assert.throws(()=>e.generateCommands({...r,overrides}));
+ assert.throws(()=>e.generateCommands({...r,templateVersion:1,overrides:{lightAngle:0}}));
+ assert.throws(()=>e.generateCommands({...r,templateVersion:3}));
+});
