@@ -1,0 +1,12 @@
+{
+  "count": 20,
+  "width": 80,
+  "sourceBytes": 59565,
+  "recipeBytes": 3393,
+  "sourceAndRecipesBytes": 62958,
+  "idealCombinedGzipBytes": 18855,
+  "losslessWebpBytes": 70778,
+  "existingGameSvgBytes": 63302,
+  "existingGameCommit": "754ef9fec2244d99177710c88838f06f8cfddaff",
+  "notes": "Full src/ includes legacy and study templates; JSON recipes explicitly counted although adapter derives them; WebP is exact diagnostic renderer output, not the same raster as browser Canvas; original SVG raw sizes are not equivalent visual-quality assets. Gzip assumes one combined transfer; no runtime caches or dev previews counted."
+}

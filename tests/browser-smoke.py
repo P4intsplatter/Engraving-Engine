@@ -2,6 +2,8 @@
 Start the static server on port 8000 (or set ENGRAVING_URL).
 """
 import os
+import json
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     kwargs = {"headless": True}
@@ -46,10 +48,47 @@ with sync_playwright() as p:
         with page.expect_download() as info:
             page.locator(control).click()
         assert info.value.suggested_filename.endswith(ext)
+    page.locator("#commodity").select_option("goods-cornmeal")
+    assert "goods-cornmeal" in page.locator("#recipe").input_value()
+    assert page.locator("#version").is_disabled()
     page.screenshot(path="benchmarks/lab-desktop.png",full_page=True)
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors, errors
     page.screenshot(path="benchmarks/lab-mobile.png",full_page=True)
+    # Run actual Canvas raster checks and timing for every production good, no diagnostic renderer.
+    metrics = page.evaluate("""async () => {
+      const {EngravingEngine,commodityCatalog}=await import('/src/engine.js');
+      const {recipeForCommodity,GoodsArt}=await import('/src/integration/goods-art.js');
+      const engine=new EngravingEngine(),art=new GoodsArt(),rows=[];
+      for(const item of commodityCatalog){
+        const r=recipeForCommodity(item.id),times=[];
+        for(const size of [40,80,128]){
+          const a=engine.render(r,{width:size,background:'transparent'});
+          const pixels=a.canvas.getContext('2d').getImageData(0,0,size,size).data;
+          let ink=0,opaque=0;
+          for(let p=0;p<pixels.length;p+=4){if(pixels[p+3]>0){opaque++;if(pixels[p]<170&&pixels[p+3]>64)ink++;}}
+          if(ink<5||opaque>=size*size||pixels[3]!==0)throw Error('Raster check failed: '+item.id+' '+size);
+          const b=engine.render(r,{width:size,background:'transparent'});
+          if(a.canvas.toDataURL()!==b.canvas.toDataURL())throw Error('Nonrepeatable raster: '+item.id);
+          times.push({size,renderMs:a.renderMs,inkPixels:ink});
+        }
+        const cold=art.get(item.id),warm=art.get(item.id);
+        if(cold.cacheHit||!warm.cacheHit||cold.url!==warm.url)throw Error('Cache failure: '+item.id);
+        rows.push({id:item.id,times,coldMs:cold.lookupMs,cachedMs:warm.lookupMs});
+      }
+      return {browser:navigator.userAgent,rows,cacheBytes:art.bytes};
+    }""")
+    Path("benchmarks/browser-metrics.json").write_text(json.dumps(metrics,indent=2))
+    print("BROWSER_METRICS", json.dumps(metrics, separators=(",",":")))
+    page.set_viewport_size({"width":1280,"height":1000})
+    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "integration-demo.html")
+    page.locator(".good img").first.wait_for()
+    assert page.locator(".good img").count() == 20
+    page.wait_for_function("Array.from(document.querySelectorAll('.good img')).every(i => i.complete && i.naturalWidth === 80)")
+    page.locator("#repaint").click()
+    assert page.locator(".good img").count() == 20
+    page.screenshot(path="benchmarks/lab-commodity-demo.png",full_page=True)
+    assert not errors, errors
     browser.close()
     print("Browser smoke test passed")

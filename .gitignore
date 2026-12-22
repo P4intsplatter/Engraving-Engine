@@ -2,3 +2,5 @@ node_modules/
 __pycache__/
 benchmarks/lab*.png
 benchmarks/sprint2/*.png
+benchmarks/sprint3/*.png
+benchmarks/browser-metrics.json

@@ -1,20 +1,24 @@
-import {EngravingEngine,defaultRecipe,profiles,templates,studyTemplates,lightDefaults} from '../src/engine.js';
+import {EngravingEngine,defaultRecipe,profiles,templates,studyTemplates,lightDefaults,commodityCatalog,commodityTemplates} from '../src/engine.js';
 const $=id=>document.getElementById(id);
 const engine=new EngravingEngine();
 const names={sphere:'Shaded sphere',barrel:'Wooden barrel',crate:'Freight crate',sack:'Cloth sack',cube:'Cube study',cylinder:'Cylinder study',cone:'Cone study','tone-strip':'Five-tone proof',...Object.fromEntries(studyTemplates.filter(t=>t.startsWith('study-')).map(t=>[t,t.slice(6).replace(/^./,c=>c.toUpperCase())+' study']))};
+Object.assign(names,Object.fromEntries(commodityCatalog.map(c=>[c.template,c.name])));
 const controls=[
  ['lightAngle','Light azimuth',-180,180,5],['lightElevation','Light elevation',15,75,3],['density','Line density',.4,2,.05],['weight','Line weight',.4,2,.05],['angle','Hatch angle',-45,45,5],['irregularity','Ink irregularity',0,1,.05],['contrast','Contrast',.65,1.6,.05],['width','Width',.8,1.2,.05],['height','Height',.8,1.2,.05],['wear','Wear (wood)',0,1,.05]
 ];
 let recipe=defaultRecipe(),result,scheduled=0,thumbKey='',thumbTimer;
 for(const id of studyTemplates){const option=document.createElement('option');option.value=id;option.textContent=names[id];$('study').append(option);}
 $('study').addEventListener('change',()=>{if(!$('study').value)return;recipe={...recipe,template:$('study').value,templateVersion:2};sync();draw();});
+for(const item of commodityCatalog){const option=document.createElement('option');option.value=item.template;option.textContent=item.name;$('commodity').append(option);}
+$('commodity').addEventListener('change',()=>{if(!$('commodity').value)return;recipe={...recipe,template:$('commodity').value,templateVersion:2};sync();draw();});
 const thumbs=new Map();
 for(const name of templates){const b=document.createElement('button');b.className='specimen';b.type='button';b.dataset.template=name;const span=document.createElement('span');span.textContent=names[name];b.append(span);b.addEventListener('click',()=>{recipe={...recipe,template:name};sync();draw();});$('specimens').append(b);thumbs.set(name,b);}
 for(const [id,label,min,max,step] of controls){const row=document.createElement('label');row.innerHTML='<span class="slider-label"><span></span><output></output></span><input type="range">';row.querySelector('span span').textContent=label;const input=row.querySelector('input');Object.assign(input,{id,min,max,step});input.addEventListener('input',()=>{const n=Number(input.value);if(['width','height','wear'].includes(id))recipe.params[id]=n;else recipe.overrides[id]=n;row.querySelector('output').value=fmt(id,n);queue();});$('sliders').append(row);}
 function fmt(id,n){return ['angle','lightAngle','lightElevation'].includes(id)?n+'°':n.toFixed(2);}
 function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
-function sync(){ $('style').value=recipe.style;$('seed').value=recipe.seed;$('version').value=String(recipe.templateVersion);$('version').disabled=studyTemplates.includes(recipe.template);$('study').value=studyTemplates.includes(recipe.template)?recipe.template:'';const effective={...profiles[recipe.style],...lightDefaults,...recipe.overrides,...recipe.params};for(const [id] of controls){$(id).value=effective[id];$(id).parentElement.querySelector('output').value=fmt(id,effective[id]);}for(const id of ['lightAngle','lightElevation'])$(id).disabled=recipe.templateVersion===1||recipe.template==='tone-strip';$('wear').disabled=!['crate','barrel','study-wood'].includes(recipe.template);$('recipe').value=JSON.stringify(recipe,null,2);}
-function queue(){cancelAnimationFrame(scheduled);clearTimeout(thumbTimer);scheduled=requestAnimationFrame(()=>draw(false));thumbTimer=setTimeout(draw,200);}
+function sync(){ $('style').value=recipe.style;$('seed').value=recipe.seed;$('version').value=String(recipe.templateVersion);$('version').disabled=!templates.includes(recipe.template);$('commodity').value=commodityTemplates.includes(recipe.template)?recipe.template:'';$('study').value=studyTemplates.includes(recipe.template)?recipe.template:'';const effective={...profiles[recipe.style],...lightDefaults,...recipe.overrides,...recipe.params};for(const [id] of controls){$(id).value=effective[id];$(id).parentElement.querySelector('output').value=fmt(id,effective[id]);}for(const id of ['lightAngle','lightElevation'])$(id).disabled=recipe.templateVersion===1||recipe.template==='tone-strip';$('wear').disabled=!['crate','barrel','study-wood','goods-gateway_whiskey','goods-pine_timber','goods-cedar_shingles','goods-redwood_planks','goods-wagon_spokes'].includes(recipe.template);$('recipe').value=JSON.stringify(recipe,null,2);}
+function queue(){cancelAnimationFrame(scheduled);clearTimeout(thumbTimer);scheduled=requestAnimationFrame(()=>draw(false));thumbTimer=setTimeout(()=>refreshSpecimens(),200);}
+function refreshSpecimens(){const background=$('background').value;const key=JSON.stringify([recipe.templateVersion,recipe.style,recipe.seed,recipe.params,recipe.overrides,background]);if(key===thumbKey)return;for(const [name,b] of thumbs){const c=engine.render({...recipe,template:name},{width:128,height:128,background}).canvas;c.setAttribute('aria-hidden','true');b.querySelector('canvas')?.remove();b.prepend(c);}thumbKey=key;}
 function draw(refreshThumbs=true){try{
   const n=Number($('resolution').value),background=$('background').value;
   result=engine.render(recipe,{width:n,height:n,background});
@@ -24,8 +28,7 @@ function draw(refreshThumbs=true){try{
   $('time').textContent=result.renderMs.toFixed(1)+' ms';$('marks').textContent=result.markCount.toLocaleString();$('bytes').textContent=result.recipeBytes+' B';$('dims').textContent=n+' × '+n;
   $('recipe').value=JSON.stringify(recipe,null,2);
   for(const [name,b] of thumbs)b.setAttribute('aria-pressed',String(name===recipe.template));
-  const key=JSON.stringify([recipe.templateVersion,recipe.style,recipe.seed,recipe.params,recipe.overrides,background]);
-  if(refreshThumbs!==false&&key!==thumbKey){for(const [name,b] of thumbs){const c=engine.render({...recipe,template:name},{width:128,height:128,background}).canvas;c.setAttribute('aria-hidden','true');b.querySelector('canvas')?.remove();b.prepend(c);}thumbKey=key;}
+  if(refreshThumbs!==false)refreshSpecimens();
   status('');
 }catch(e){status(e.message,true);}}
 $('version').addEventListener('change',()=>{const version=Number($('version').value);const overrides={...recipe.overrides};if(version===1){delete overrides.lightAngle;delete overrides.lightElevation;}recipe={...recipe,templateVersion:version,overrides};sync();draw();});

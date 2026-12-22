@@ -1,3 +1,4 @@
+import {commodityTemplates} from '../templates/commodities/catalog.js';
 export const templates = ['sphere','barrel','crate','sack'];
 export const studyTemplates = ['cube','cylinder','cone','study-wood','study-iron','study-cloth','study-stone','study-leather','study-skin','tone-strip'];
 export const lightDefaults=Object.freeze({lightAngle:-135,lightElevation:48});
@@ -24,7 +25,7 @@ export function defaultRecipe(template='barrel',style='copperplate',seed=18472,t
 export function validateRecipe(r) {
   checkKeys(r,['schemaVersion','template','templateVersion','seed','style','params','overrides'],'recipe');
   if(r.schemaVersion!==1||![1,2].includes(r.templateVersion)) throw new Error('Unsupported recipe or template version.');
-  if(!templates.includes(r.template)&&!(r.templateVersion===2&&studyTemplates.includes(r.template))) throw new Error('Unknown template: '+r.template);
+  if(!templates.includes(r.template)&&!(r.templateVersion===2&&(studyTemplates.includes(r.template)||commodityTemplates.includes(r.template)))) throw new Error('Unknown template: '+r.template);
   if(typeof r.style!=='string'||!Object.hasOwn(profiles,r.style)) throw new Error('Unknown style: '+r.style);
   if(!Number.isSafeInteger(r.seed)||r.seed<0||r.seed>4294967295) throw new Error('Seed must be an integer from 0 to 4294967295.');
   const activeRules=r.templateVersion===1?rules:{...rules,...lightingRules};

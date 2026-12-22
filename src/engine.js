@@ -3,21 +3,25 @@ import {Drawing} from './core/commands.js';
 import {objects} from './templates/objects.js';
 import {objects as refinedObjects} from './templates/objects-v2.js';
 import {studies} from './templates/studies.js';
+import {commodityArt} from './templates/commodities/index.js';
+export {commodityCatalog,commodityTemplates} from './templates/commodities/catalog.js';
 import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
 export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,validateRecipe};
-export const ENGINE_VERSION='0.2.0-alpha.1';
+export const ENGINE_VERSION='0.3.0-alpha.1';
 export class EngravingEngine {
   validateRecipe(recipe){return validateRecipe(recipe);}
   generateCommands(recipe,options={}){
     const r=validateRecipe(recipe),o=validateOptions(options);
     const style={...profiles[r.style],...r.overrides};
+    // Keep fine copperplate marks readable at the host's 40px icon size. Legacy templates remain untouched.
+    if(Object.hasOwn(commodityArt,r.template)){const size=Math.min(o.width,o.height);style.weight*=Math.min(1.9,Math.max(1,Math.sqrt(144/size)));}
     const d=new Drawing();
     const lod=Math.max(1,Math.pow(256/Math.min(o.width,o.height),.56));
     // Keep the picture inside the plate at all supported scale variants.
     const sx=r.params.width,sy=r.params.height;
     d.group(null,()=>{d.transform(128*(1-sx),128*(1-sy),sx,sy);
-      const template=r.templateVersion===1?objects[r.template]:(refinedObjects[r.template]??studies[r.template]);
+      const template=r.templateVersion===1?objects[r.template]:(refinedObjects[r.template]??studies[r.template]??commodityArt[r.template]);
       const light=lightVector(r.overrides.lightAngle??lightDefaults.lightAngle,r.overrides.lightElevation??lightDefaults.lightElevation);
       template(d,{style,seed:r.seed,lod,wear:r.params.wear,light});
     });

@@ -1,0 +1,125 @@
+{
+  "environment": "Node v24.24.0; 10 runs per commodity at 80px; command generation only",
+  "metrics": [
+    {
+      "id": "hard_tack",
+      "recipeBytes": 166,
+      "generationMedianMs": 3.2,
+      "generationMaxMs": 6.69
+    },
+    {
+      "id": "cornmeal",
+      "recipeBytes": 165,
+      "generationMedianMs": 11.36,
+      "generationMaxMs": 23.98
+    },
+    {
+      "id": "salt_pork",
+      "recipeBytes": 165,
+      "generationMedianMs": 1.05,
+      "generationMaxMs": 4.78
+    },
+    {
+      "id": "dried_beans",
+      "recipeBytes": 168,
+      "generationMedianMs": 6.12,
+      "generationMaxMs": 14.49
+    },
+    {
+      "id": "coffee_beans",
+      "recipeBytes": 169,
+      "generationMedianMs": 5.25,
+      "generationMaxMs": 34.27
+    },
+    {
+      "id": "canned_peaches",
+      "recipeBytes": 171,
+      "generationMedianMs": 1.88,
+      "generationMaxMs": 3.75
+    },
+    {
+      "id": "iron_ore",
+      "recipeBytes": 165,
+      "generationMedianMs": 5.38,
+      "generationMaxMs": 5.91
+    },
+    {
+      "id": "copper_ingots",
+      "recipeBytes": 170,
+      "generationMedianMs": 3.75,
+      "generationMaxMs": 6.05
+    },
+    {
+      "id": "silver_bullion",
+      "recipeBytes": 171,
+      "generationMedianMs": 3.01,
+      "generationMaxMs": 6.22
+    },
+    {
+      "id": "gold_dust",
+      "recipeBytes": 166,
+      "generationMedianMs": 3.42,
+      "generationMaxMs": 5.01
+    },
+    {
+      "id": "pine_timber",
+      "recipeBytes": 168,
+      "generationMedianMs": 4.56,
+      "generationMaxMs": 7.69
+    },
+    {
+      "id": "cedar_shingles",
+      "recipeBytes": 171,
+      "generationMedianMs": 9.57,
+      "generationMaxMs": 11.84
+    },
+    {
+      "id": "wagon_spokes",
+      "recipeBytes": 168,
+      "generationMedianMs": 4.15,
+      "generationMaxMs": 11.16
+    },
+    {
+      "id": "redwood_planks",
+      "recipeBytes": 170,
+      "generationMedianMs": 6.84,
+      "generationMaxMs": 11.85
+    },
+    {
+      "id": "canvas_bolt",
+      "recipeBytes": 168,
+      "generationMedianMs": 3.93,
+      "generationMaxMs": 7.06
+    },
+    {
+      "id": "denim_bolts",
+      "recipeBytes": 168,
+      "generationMedianMs": 6.95,
+      "generationMaxMs": 17.76
+    },
+    {
+      "id": "wool_blankets",
+      "recipeBytes": 170,
+      "generationMedianMs": 14.07,
+      "generationMaxMs": 17.38
+    },
+    {
+      "id": "picks_shovels",
+      "recipeBytes": 170,
+      "generationMedianMs": 3.28,
+      "generationMaxMs": 7.45
+    },
+    {
+      "id": "gateway_whiskey",
+      "recipeBytes": 171,
+      "generationMedianMs": 6.96,
+      "generationMaxMs": 14.93
+    },
+    {
+      "id": "bituminous_coal",
+      "recipeBytes": 172,
+      "generationMedianMs": 10.75,
+      "generationMaxMs": 16.74
+    }
+  ]
+}

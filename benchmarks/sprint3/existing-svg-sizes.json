@@ -1,0 +1,86 @@
+{
+  "commit": "754ef9fec2244d99177710c88838f06f8cfddaff",
+  "files": [
+    {
+      "path": "art/goods_bituminous_coal.svg",
+      "size": 10234
+    },
+    {
+      "path": "art/goods_canned_peaches.svg",
+      "size": 3597
+    },
+    {
+      "path": "art/goods_canvas_bolt.svg",
+      "size": 1775
+    },
+    {
+      "path": "art/goods_cedar_shingles.svg",
+      "size": 2214
+    },
+    {
+      "path": "art/goods_coffee_beans.svg",
+      "size": 3720
+    },
+    {
+      "path": "art/goods_copper_ingots.svg",
+      "size": 2787
+    },
+    {
+      "path": "art/goods_cornmeal.svg",
+      "size": 4963
+    },
+    {
+      "path": "art/goods_denim_bolts.svg",
+      "size": 1786
+    },
+    {
+      "path": "art/goods_dried_beans.svg",
+      "size": 4554
+    },
+    {
+      "path": "art/goods_gateway_whiskey.svg",
+      "size": 2683
+    },
+    {
+      "path": "art/goods_gold_dust.svg",
+      "size": 2422
+    },
+    {
+      "path": "art/goods_hard_tack.svg",
+      "size": 3815
+    },
+    {
+      "path": "art/goods_iron_ore.svg",
+      "size": 2818
+    },
+    {
+      "path": "art/goods_picks_shovels.svg",
+      "size": 2385
+    },
+    {
+      "path": "art/goods_pine_timber.svg",
+      "size": 2323
+    },
+    {
+      "path": "art/goods_redwood_planks.svg",
+      "size": 1324
+    },
+    {
+      "path": "art/goods_salt_pork.svg",
+      "size": 4924
+    },
+    {
+      "path": "art/goods_silver_bullion.svg",
+      "size": 1513
+    },
+    {
+      "path": "art/goods_wagon_spokes.svg",
+      "size": 2037
+    },
+    {
+      "path": "art/goods_wool_blankets.svg",
+      "size": 1428
+    }
+  ],
+  "totalBytes": 63302
+}

@@ -56,3 +56,32 @@ test('version and lighting ranges enforced; old recipe cannot silently acquire n
  assert.throws(()=>e.generateCommands({...r,templateVersion:1,overrides:{lightAngle:0}}));
  assert.throws(()=>e.generateCommands({...r,templateVersion:3}));
 });
+
+import {commodityCatalog,commodityTemplates} from '../src/engine.js';
+import {GoodsArt,recipeForCommodity,makeGoodsArtResolver} from '../src/integration/goods-art.js';
+test('20 production goods map one-to-one to stable game IDs and generate deterministic art',()=>{
+ assert.equal(commodityCatalog.length,20);assert.equal(new Set(commodityTemplates).size,20);
+ const unique=new Set();
+ for(const c of commodityCatalog){
+  const r=recipeForCommodity(c.id),a=e.generateCommands(r,{width:40}),b=e.generateCommands(r,{width:40});
+  assert.ok(a.markCount>30,c.id);assert.deepEqual(a.commands,b.commands,c.id);
+  const hash=createHash('sha256').update(JSON.stringify(a.commands)).digest('hex');assert.ok(!unique.has(hash));unique.add(hash);
+  assert.throws(()=>e.generateCommands({...r,templateVersion:1}));
+  assert.ok(Buffer.byteLength(JSON.stringify(r))<1000);
+ }
+ assert.throws(()=>recipeForCommodity('__proto__'));
+});
+test('goods adapter caches by normalized recipe and size, evicts within entry and byte budgets, and falls back',()=>{
+ let draws=0;
+ const mock={validateRecipe:r=>e.validateRecipe(r),render(r,o){draws++;return {canvas:{toDataURL:()=>`data:image/png;base64,${r.template}:${o.width}:${draws}`},renderMs:1};}};
+ const art=new GoodsArt({engine:mock,maxEntries:2,maxBytes:4000});
+ const a=art.get('hard_tack');assert.equal(a.cacheHit,false);assert.equal(art.get('hard_tack').url,a.url);assert.equal(draws,1);
+ assert.equal(art.get('hard_tack',{width:40}).cacheHit,false);
+ art.get('cornmeal');assert.equal(art.cache.size,2);assert.equal(art.get('hard_tack').cacheHit,false);assert.ok(art.bytes<=art.maxBytes);
+ const url=makeGoodsArtResolver({art,fallback:id=>'art/goods_'+id+'.svg'});
+ assert.equal(url('trail_mules'),'art/goods_trail_mules.svg');assert.ok(url('coffee_beans').startsWith('data:image/png'));
+ art.clear();assert.equal(art.bytes,0);
+ const tiny=new GoodsArt({engine:mock,maxBytes:1});tiny.get('hard_tack');assert.equal(tiny.cache.size,0);
+ const broken=new GoodsArt({engine:{...mock,render(){throw Error('Canvas failure');}}});
+ assert.equal(makeGoodsArtResolver({art:broken,fallback:id=>'fallback:'+id})('hard_tack'),'fallback:hard_tack');
+});
