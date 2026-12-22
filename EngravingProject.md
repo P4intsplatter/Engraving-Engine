@@ -344,7 +344,8 @@ User review identified unengraved patches below the upper hoop that changed as l
 - [x] Profile-slope-aware normals, separately illuminated cap and iron bands.
 - [x] Reproduce the two reported settings in the lab and compare 15°, 30°, 57°, 75°.
 - [x] Preserve version 1–3 command hash regression fixtures.
-- [ ] Chromium coverage regression and visual acceptance at the reported settings.
+- [x] Chromium coverage regression at the reported settings (CI run 51185395802).
+- [ ] Visual acceptance at the reported settings.
 
 **Gate:** Do not apply the new shading indiscriminately to other families until this reference is reviewed. Retain code-only rendering and measured icon-size costs. Blank highlights are legitimate; randomly relocated patches or missing midtone coverage are not.
 
