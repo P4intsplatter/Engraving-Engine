@@ -1,0 +1,172 @@
+[
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "561bef2ca5315d0485f629505ca9b8b3a7dc0f420051f16a25991a0ececad0da"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "barrel",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "2498e88421f85470dcdcba563b87db74b3fd06ae5531598a1482eae49bedac96"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cylinder",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "d4b0642409c95b154f0fc133fcebd435b8dc168f5ec21aa9af554a9bc0836592"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cylinder",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "4e7fc85a3c7c7a49110b4789173801bc7c1f2dff02a1ee12cded12dc1d192aa3"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cone",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "13c1701df7fb7d1288e8baf3367a42621aebf7b9e4742f62e3829d039f720675"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "cone",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "9d669c4556cd06f1b8dafbaf422120555ffe3506bdf65dba85dcb0c702dce941"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "28d148c0eaeb9aba6c295c98067edaede6543d0a49785200a76028c8047bc50d"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "211ce5ef54df0095fcf051cf3e0e2c4137c32528e03d9359b51fb3b03dda6ceb"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "73d81e1e8a85032a77aa4104ec4c21e99d8a8fad203f6a19de414f270576bfd5"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "bcedfaec64ab2d9edd413affccd6a9bf780d24a8512e86780ee4a3eacb15f35f"
+  }
+]

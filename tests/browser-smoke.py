@@ -30,6 +30,22 @@ with sync_playwright() as p:
     page.locator("#study").select_option("study-iron")
     assert "study-iron" in page.locator("#recipe").input_value()
     page.locator('[data-template="barrel"]').click()
+    assert '"templateVersion": 3' in page.locator("#recipe").input_value()
+    before = page.locator("#preview canvas").evaluate("(c)=>c.toDataURL()")
+    page.locator("#cameraElevation").press("End")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).overrides.cameraElevation === 65")
+    assert page.locator("#preview canvas").evaluate("(c)=>c.toDataURL()") != before
+    page.locator("#view").select_option("wireframe")
+    assert page.locator("#status").inner_text() == ""
+    page.locator("#view").select_option("engraving")
+    page.locator("#bulge").press("Home")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).params.bulge === 0")
+    page.locator("#commodity").select_option("goods-pine_timber")
+    assert '"templateVersion": 3' in page.locator("#recipe").input_value()
+    assert page.locator("#bulge").is_disabled()
+    page.locator("#view").select_option("wireframe")
+    page.locator("#view").select_option("engraving")
+    page.locator('[data-template="barrel"]').click()
     page.locator("#resolution").select_option("64")
     assert page.locator("#preview canvas").get_attribute("width") == "64"
     page.locator("#resolution").select_option("256")

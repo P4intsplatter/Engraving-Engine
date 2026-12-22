@@ -43,7 +43,7 @@ test('lighting rotates tonal response without moving the surface',()=>{
  assert.ok(g.commands.some(c=>c.op==='clip'&&c.path.includes('89')));
  assert.equal(g.commands.find(c=>c.op==='clip'&&c.path.includes('89')).path,h.commands.find(c=>c.op==='clip'&&c.path.includes('89')).path);
 });
-test('all surface/material studies render deterministic nonempty commands and stay version 2',()=>{
+test('all surface/material studies render deterministic nonempty commands',()=>{
  for(const t of studyTemplates){
   const r=defaultRecipe(t),a=e.generateCommands(r,{width:128}),b=e.generateCommands(r,{width:128});
   assert.ok(a.markCount>0,t);assert.deepEqual(a.commands,b.commands,t);
@@ -84,4 +84,67 @@ test('goods adapter caches by normalized recipe and size, evicts within entry an
  const tiny=new GoodsArt({engine:mock,maxBytes:1});tiny.get('hard_tack');assert.equal(tiny.cache.size,0);
  const broken=new GoodsArt({engine:{...mock,render(){throw Error('Canvas failure');}}});
  assert.equal(makeGoodsArtResolver({art:broken,fallback:id=>'fallback:'+id})('hard_tack'),'fallback:hard_tack');
+});
+
+import {camera,revolution,ring,dot,revolveMesh,extrusion} from '../src/core/geometry.js';
+import {projectedSolids} from '../src/templates/projected.js';
+const near=(a,b,epsilon=1e-8)=>assert.ok(Math.abs(a-b)<epsilon,a+' != '+b);
+test('all ten Sprint 2/3 proof hashes remain exactly compatible',()=>{
+ for(const {recipe,size,hash} of JSON.parse(readFileSync(new URL('./sprint3-hashes.json',import.meta.url),'utf8'))){
+  assert.equal(createHash('sha256').update(JSON.stringify(e.generateCommands(recipe,{width:size}).commands)).digest('hex'),hash);
+ }
+});
+test('parallel cylinder end rings are identical translations from the same model at multiple camera angles',()=>{
+ const solid=revolution({axis:[1,0,0],sections:[[-70,24],[70,24]]});
+ for(const az of [-180,-125,-45,0,45,125,180])for(const el of [10,25,65]){
+  const cam=camera(az,el),front=ring(solid,-70).map(cam.project),back=ring(solid,70).map(cam.project);
+  const delta=back[0].map((v,i)=>v-front[0][i]);
+  for(let i=0;i<front.length;i++)for(let j=0;j<2;j++)near(back[i][j]-front[i][j],delta[j]);
+  const mesh=revolveMesh(solid,cam);assert.ok(mesh.faces.length>0);assert.ok(mesh.caps.length<=1);
+ }
+});
+test('barrel symmetric ring geometry, circular section, touching parallel logs',()=>{
+ const barrel=projectedSolids('barrel',defaultRecipe('barrel').params)[0],cam=camera(-125,25);
+ for(const z of [0,20,40,70]){
+  near(barrel.radius(z),barrel.radius(-z));
+  const a=ring(barrel,z).map(cam.project),b=ring(barrel,-z).map(cam.project);
+  for(let i=0;i<a.length;i++)for(let j=0;j<2;j++)near(a[i][j]-b[i][j],a[0][j]-b[0][j]);
+ }
+ const logs=projectedSolids('goods-pine_timber',defaultRecipe('goods-pine_timber').params);
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){
+  near(dot(logs[i].axis,logs[j].axis),1);
+  near(Math.hypot(...logs[i].center.map((v,k)=>v-logs[j].center[k])),2*logs[i].sections[0][1]);
+ }
+});
+test('projected geometry controls, inspector, and versions remain deterministic and bounded',()=>{
+ for(const t of ['barrel','goods-gateway_whiskey','goods-pine_timber','cylinder','cone']){
+  const r=defaultRecipe(t);assert.equal(r.templateVersion,3);
+  const a=e.generateCommands(r,{width:80}),w=e.generateCommands(r,{width:80,view:'wireframe'});
+  assert.ok(w.commands.some(c=>c.op==='stroke'));assert.ok(!w.commands.some(c=>c.op==='fill'));
+  assert.notDeepEqual(a.commands,w.commands);
+  for(const az of [-180,-125,-45,0,90,180])for(const el of [10,65]){
+   const modified={...r,params:{...r.params,width:1.2,height:1.2,bulge:.32},overrides:{cameraAzimuth:az,cameraElevation:el}};
+   const g=e.generateCommands(modified,{width:40});
+   assert.ok(g.markCount>10,t);assert.ok(!/NaN|Infinity/.test(JSON.stringify(g.commands)));
+   const c=camera(az,el);
+   for(const s of projectedSolids(t,modified.params))for(const [z,radius] of s.sections)for(const p of ring(s,z,radius).map(c.project))assert.ok(p.every(x=>x>=2&&x<=254),t+' '+az+' '+el+' '+p);
+  }
+  assert.throws(()=>e.generateCommands({...r,overrides:{cameraElevation:80}}));
+  assert.throws(()=>e.generateCommands({...r,params:{...r.params,bulge:1}}));
+  const old=defaultRecipe(t,'copperplate',18472,2);
+  assert.throws(()=>e.generateCommands({...old,overrides:{cameraAzimuth:0}}));
+  assert.throws(()=>e.generateCommands(old,{view:'wireframe'}));
+ }
+ const r=defaultRecipe('barrel'),a=e.generateCommands(r),b=e.generateCommands({...r,overrides:{cameraAzimuth:40,cameraElevation:45}});
+ assert.notDeepEqual(a.commands,b.commands);
+ assert.notDeepEqual(a.commands,e.generateCommands({...r,params:{...r.params,bulge:0}}).commands);
+});
+
+test('convex extrusion has six consistent planar faces and a renderable wireframe',()=>{
+ const faces=extrusion([[-1,-1],[1,-1],[1,1],[-1,1]],-1,1);
+ assert.equal(faces.length,6);
+ for(const face of faces){near(dot(face.normal,face.normal),1);for(const p of face.points)near(dot(p,face.normal),1);}
+ const r=defaultRecipe('cube');assert.equal(r.templateVersion,3);
+ assert.ok(e.generateCommands(r).markCount>10);
+ assert.equal(e.generateCommands(r,{view:'wireframe'}).markCount,6);
 });

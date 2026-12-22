@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.0  
+**Document version:** 1.1  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -317,9 +317,36 @@ Milestones are ordered by dependency. Complete the acceptance checks or explicit
 
 **Deliverable:** Engine v0.5 candidate and first production asset collection.
 
+### M3.5 — Geometry-first correction and authoring controls (inserted after Sprint 3)
+
+**Finding:** The Sprint 3 timber and barrel proofs exposed inconsistent end-cap and hoop curvature. A convincing engraving must be built on a coherent object, not corrected with extra ink marks.
+
+**Architecture decision:** Preserve Canvas and the existing command/material layers. Add orthographic 3D-to-2D projection of procedural geometry (not a general-purpose 3D renderer). Circular cross-sections, revolved profiles, convex extrusions, and visible surfaces share world coordinates. Derive silhouettes, band edges, grain, contour marks, occlusion, and attachment locations from those coordinates. Lighting remains independent of camera and geometry. Authoring preview includes a wireframe construction mode; recipe parameters persist independently of presentation mode.
+
+**Acceptance**
+- [x] Shared projection and geometry implemented for cylinders, cones, revolved barrels, and convex extrusions.
+- [x] Barrel end/hoop arcs and timber front/rear rings derive from the same solid, including at changed camera angles.
+- [x] Corrected barrel, whiskey, timber, cylinder, cone, and cube templates use version 3; explicit v1 and v2 recipes remain reproducible.
+- [x] Camera azimuth/elevation, physical proportions, and barrel bulge editable; construction wireframe selectable.
+- [x] Numerical geometry tests, old-command hash checks, and diagnostic before/after sheet.
+- [ ] Chromium smoke verification and visual acceptance of corrected reference specimens.
+
+**Deliverable:** Version 0.3.5 geometry proof. Geometry accuracy is a separate gate from engraving quality; neither deterministic output nor a passing raster test alone proves visual usability.
+
+### M3.6 — Requalify commodity catalog before expansion
+
+- Inventory all 20 goods by shape family; classify geometry defects, material defects, and presentation-only defects.
+- Migrate remaining rigid forms to projected geometry as needed: extruded crates, planks and shingles; rotational objects; shared assembly and attachment points. Use authored surfaces for soft sacks, cloth, and irregular piles where rigid primitives are unsuitable.
+- Add template-specific editable parameters and a geometry-only inspection mode as appropriate. Preserve earlier versions and use deterministic migrations only when explicitly selected.
+- Review every commodity at 40, 80, 128 and 256 pixels. Require internally consistent construction, no unintended overlap or clipping, recognizable silhouettes, acceptable mark density, and useful control ranges.
+- Record actual browser timing, recipe size, and side-by-side comparison. Keep fallback adapter available; do not deploy to the game until the production quality gate is met.
+- **Exit gate:** All 20 commodities individually accepted or explicitly deferred with a fallback. Only then unlock M4.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
+
+**Dependency:** M3.5 and M3.6 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.

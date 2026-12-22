@@ -3,10 +3,10 @@ import {commodityCatalog} from '../templates/commodities/catalog.js';
 import {deriveSeed} from '../core/random.js';
 import {validateOptions} from '../core/recipe.js';
 const byId=new Map(commodityCatalog.map(x=>[x.id,x]));
-export function recipeForCommodity(id,{style='copperplate',seed,params={},overrides={}}={}){
+export function recipeForCommodity(id,{style='copperplate',seed,templateVersion,params={},overrides={}}={}){
  const item=byId.get(id);
  if(!item)throw new Error('Unknown commodity ID: '+id);
- const r=defaultRecipe(item.template,style,seed??deriveSeed(18472,id));
+ const r=defaultRecipe(item.template,style,seed??deriveSeed(18472,id),templateVersion);
  return {...r,params:{...r.params,...params},overrides};
 }
 // Bounded LRU of generated PNG data URLs. Entries count UTF-16 string storage approximately;
@@ -18,8 +18,8 @@ export class GoodsArt {
  }
  supports(id){return byId.has(id);}
  clear(){this.cache.clear();this.bytes=0;}
- get(id,{style='copperplate',seed,params,overrides,width=80,height=width,background='transparent'}={}){
-  const recipe=this.engine.validateRecipe(recipeForCommodity(id,{style,seed,params,overrides}));
+ get(id,{style='copperplate',seed,templateVersion,params,overrides,width=80,height=width,background='transparent'}={}){
+  const recipe=this.engine.validateRecipe(recipeForCommodity(id,{style,seed,templateVersion,params,overrides}));
   const options=validateOptions({width,height,background});
   const key=JSON.stringify([ENGINE_VERSION,recipe,options]),start=performance.now();
   const old=this.cache.get(key);
