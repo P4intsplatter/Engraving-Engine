@@ -1,6 +1,7 @@
 import {EngravingEngine,ENGINE_VERSION,defaultRecipe} from '../engine.js';
 import {commodityCatalog} from '../templates/commodities/catalog.js';
 import {deriveSeed} from '../core/random.js';
+import {isDeferred} from './catalog-review.js';
 import {validateOptions} from '../core/recipe.js';
 const byId=new Map(commodityCatalog.map(x=>[x.id,x]));
 export function recipeForCommodity(id,{style='copperplate',seed,templateVersion,params={},overrides={}}={}){
@@ -34,10 +35,10 @@ export class GoodsArt {
   return {url,cacheHit:false,lookupMs:performance.now()-start,renderMs:r.renderMs};
  }
 }
-export function makeGoodsArtResolver({fallback,art=new GoodsArt(),style='copperplate',size=80,...options}={}){
+export function makeGoodsArtResolver({fallback,art=new GoodsArt(),style='copperplate',size=80,fallbackDeferred=false,...options}={}){
  if(typeof fallback!=='function')throw new Error('A fallback URL function is required.');
  return id=>{
-  if(!art.supports(id))return fallback(id);
+  if(!art.supports(id)||(fallbackDeferred&&isDeferred(id)))return fallback(id);
   try{return art.get(id,{...options,style,width:size,height:size}).url;}
   catch{return fallback(id);}
  };

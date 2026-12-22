@@ -1,9 +1,10 @@
+import {assemblyTemplates} from '../templates/commodities/projected-catalog.js';
 import {commodityTemplates} from '../templates/commodities/catalog.js';
 export const templates = ['sphere','barrel','crate','sack'];
 export const studyTemplates = ['cube','cylinder','cone','study-wood','study-iron','study-cloth','study-stone','study-leather','study-skin','tone-strip'];
 export const projectedTemplates=['barrel','cube','cylinder','cone','goods-gateway_whiskey','goods-pine_timber'];
 export const geometryDefaults=Object.freeze({cameraAzimuth:-125,cameraElevation:25,bulge:.17});
-export const shadedTemplates=['barrel','goods-gateway_whiskey'];
+export const shadedTemplates=['barrel','goods-gateway_whiskey',...assemblyTemplates];
 export const latestVersion=t=>shadedTemplates.includes(t)?4:projectedTemplates.includes(t)?3:2;
 export const lightDefaults=Object.freeze({lightAngle:-135,lightElevation:48});
 export const profiles = Object.freeze({

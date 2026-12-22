@@ -82,7 +82,7 @@ with sync_playwright() as p:
     Path("benchmarks/barrel-shading-metrics.json").write_text(json.dumps(shading,indent=2))
     print("BARREL_SHADING",json.dumps(shading,separators=(",",":")))
     page.locator("#commodity").select_option("goods-pine_timber")
-    assert '"templateVersion": 3' in page.locator("#recipe").input_value()
+    assert '"templateVersion": 4' in page.locator("#recipe").input_value()
     assert page.locator("#bulge").is_disabled()
     page.locator("#view").select_option("wireframe")
     page.locator("#view").select_option("engraving")
@@ -120,7 +120,7 @@ with sync_playwright() as p:
       const engine=new EngravingEngine(),art=new GoodsArt(),rows=[];
       for(const item of commodityCatalog){
         const r=recipeForCommodity(item.id),times=[];
-        for(const size of [40,80,128]){
+        for(const size of [40,80,128,256]){
           const a=engine.render(r,{width:size,background:'transparent'});
           const pixels=a.canvas.getContext('2d').getImageData(0,0,size,size).data;
           let ink=0,opaque=0;
@@ -146,6 +146,21 @@ with sync_playwright() as p:
     page.locator("#repaint").click()
     assert page.locator(".good img").count() == 20
     page.screenshot(path="benchmarks/lab-commodity-demo.png",full_page=True)
+    assert not errors, errors
+    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "catalog-review.html")
+    page.locator(".review-card").first.wait_for()
+    assert page.locator(".review-card").count() == 20
+    assert page.locator(".review-card img").count() == 34
+    page.wait_for_function("Array.from(document.querySelectorAll('.review-card img')).every(i => i.complete && i.naturalWidth === 128)")
+    page.locator("#review-filter").select_option("deferred")
+    assert page.locator(".review-card").count() == 6
+    page.locator("#review-size").select_option("40")
+    page.wait_for_function("Array.from(document.querySelectorAll('.review-card img')).every(i => i.complete && i.naturalWidth === 40)")
+    page.locator("#review-filter").select_option("candidate")
+    assert page.locator(".review-card").count() == 14
+    page.locator(".review-card a").first.click()
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).template === 'goods-hard_tack'")
+    assert '"templateVersion": 4' in page.locator("#recipe").input_value()
     assert not errors, errors
     browser.close()
     print("Browser smoke test passed")

@@ -118,7 +118,7 @@ test('barrel symmetric ring geometry, circular section, touching parallel logs',
 });
 test('projected geometry controls, inspector, and versions remain deterministic and bounded',()=>{
  for(const t of ['barrel','goods-gateway_whiskey','goods-pine_timber','cylinder','cone']){
-  const r=defaultRecipe(t);assert.equal(r.templateVersion,['barrel','goods-gateway_whiskey'].includes(t)?4:3);
+  const r=defaultRecipe(t);assert.equal(r.templateVersion,['barrel','goods-gateway_whiskey','goods-pine_timber'].includes(t)?4:3);
   const a=e.generateCommands(r,{width:80}),w=e.generateCommands(r,{width:80,view:'wireframe'});
   assert.ok(w.commands.some(c=>c.op==='stroke'));assert.ok(!w.commands.some(c=>c.op==='fill'));
   assert.notDeepEqual(a.commands,w.commands);
@@ -170,7 +170,7 @@ test('barrel v4 keeps grain, stave joints, and projected construction invariant 
  assert.notDeepEqual(renders[1].commands,renders[2].commands);
  assert.deepEqual(e.generateCommands(recipes[1],{view:'wireframe'}).commands,e.generateCommands(recipes[2],{view:'wireframe'}).commands);
  const v3=defaultRecipe('barrel','copperplate',18472,3);assert.deepEqual(e.generateCommands(v3,{view:'wireframe'}).commands,e.generateCommands(r,{view:'wireframe'}).commands);
- assert.throws(()=>e.generateCommands(defaultRecipe('goods-pine_timber','copperplate',18472,4)));
+ assert.throws(()=>e.generateCommands(defaultRecipe('goods-cornmeal','copperplate',18472,4)));
 });
 test('revolved normals include axial slope and tone varies continuously with light',()=>{
  const s=projectedSolids('barrel',defaultRecipe('barrel').params)[0],cam=camera(-105,25),a=-1.8;
@@ -183,4 +183,56 @@ test('revolved normals include axial slope and tone varies continuously with lig
  }
  const field=surfaceField(s,{seed:18472,style:profiles.copperplate,lod:1,wear:.2});
  assert.ok(field.primary.some(m=>projectedRuns(s,cam,m.uv).some(run=>run[0][0]===-80&&run.at(-1)[0]===80)));
+});
+
+import {assemblyTemplates,commodityAssembly,assemblyCamera,assemblyOrder} from '../src/templates/commodities/projected-catalog.js';
+import {catalogReview} from '../src/integration/catalog-review.js';
+test('46 pre-migration catalog command hashes remain exactly compatible',()=>{
+ for(const {recipe,size,hash} of JSON.parse(readFileSync(new URL('./sprint35-catalog-hashes.json',import.meta.url),'utf8'))){
+  assert.equal(createHash('sha256').update(JSON.stringify(e.generateCommands(recipe,{width:size}).commands)).digest('hex'),hash,recipe.template+' v'+recipe.templateVersion+' '+size);
+ }
+});
+test('every commodity has an explicit candidate or deferred disposition, with optional host fallback',()=>{
+ assert.equal(catalogReview.length,20);
+ assert.equal(catalogReview.filter(x=>x.status==='candidate').length,14);
+ assert.equal(catalogReview.filter(x=>x.status==='deferred').length,6);
+ const art={supports:()=>true,get(id){return {url:'generated:'+id};}},resolve=makeGoodsArtResolver({art,fallback:id=>'old:'+id,fallbackDeferred:true});
+ for(const c of catalogReview){
+  assert.equal(defaultRecipe(c.template).templateVersion,c.version);
+  assert.equal(resolve(c.id),(c.status==='deferred'?'old:':'generated:')+c.id);
+ }
+});
+test('projected commodity assemblies fit the plate and use convex faces with outward normals',()=>{
+ for(const t of assemblyTemplates){
+  const r=defaultRecipe(t);assert.equal(r.templateVersion,4);
+  const items=commodityAssembly(t,{...r.params,width:1.2,height:1.2},r.seed);
+  assert.ok(items.length>1,t);
+  for(const part of items)if(part.kind==='mesh')for(const face of part.faces){
+   near(dot(face.normal,face.normal),1);
+   const plane=dot(face.normal,face.points[0]);
+   for(const p of part.vertices)assert.ok(dot(face.normal,p)<=plane+1e-6,t+' '+part.id+' nonconvex');
+  }
+  for(const az of [-180,-125,-45,0,90,180])for(const el of [10,65]){
+   const c=assemblyCamera(items,camera(az,el));
+   for(const item of items){
+    const points=item.kind==='mesh'?item.vertices:item.solid.sections.flatMap(([z,r])=>ring(item.solid,z,r));
+    for(const p of points)assert.ok(c.project(p).every(x=>x>=11.99&&x<=244.01),t);
+   }
+   const stacks=assemblyOrder(items,c).filter(x=>x.stack!==undefined);
+   assert.deepEqual(stacks.map(x=>x.stack),stacks.map(x=>x.stack).sort((a,b)=>a-b));
+  }
+ }
+});
+test('new commodity versions retain stable construction under lighting and expose editable camera',()=>{
+ for(const t of assemblyTemplates){
+  const r=defaultRecipe(t),a=e.generateCommands(r,{width:80}),b=e.generateCommands({...r,overrides:{lightAngle:35,lightElevation:27}},{width:80});
+  assert.ok(a.markCount>20,t);assert.notDeepEqual(a.commands,b.commands,t);
+  const clips=x=>x.commands.filter(c=>c.op==='clip');
+  assert.deepEqual(clips(a),clips(b),t);
+  const w=e.generateCommands(r,{width:80,view:'wireframe'});
+  assert.ok(w.markCount>1);assert.ok(!w.commands.some(c=>c.op==='fill'));
+  const changed=e.generateCommands({...r,overrides:{cameraAzimuth:20,cameraElevation:55}},{width:80,view:'wireframe'});
+  assert.notDeepEqual(w.commands,changed.commands,t);
+  assert.deepEqual(a.commands,e.generateCommands(JSON.parse(JSON.stringify(r)),{width:80}).commands);
+ }
 });

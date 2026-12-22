@@ -1,4 +1,5 @@
 import {validateRecipe,validateOptions,profiles,defaultRecipe,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion} from './core/recipe.js';
+import {assemblyTemplates,drawCommodityAssembly} from './templates/commodities/projected-catalog.js';
 import {projected} from './templates/projected.js';
 import {Drawing} from './core/commands.js';
 import {objects} from './templates/objects.js';
@@ -9,7 +10,7 @@ export {commodityCatalog,commodityTemplates} from './templates/commodities/catal
 import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
 export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion,validateRecipe};
-export const ENGINE_VERSION='0.3.5-alpha.2';
+export const ENGINE_VERSION='0.3.6-alpha.1';
 export class EngravingEngine {
   validateRecipe(recipe){return validateRecipe(recipe);}
   generateCommands(recipe,options={}){
@@ -25,7 +26,11 @@ export class EngravingEngine {
     d.group(null,()=>{d.transform(128*(1-sx),128*(1-sy),sx,sy);
       const template=r.templateVersion===1?objects[r.template]:(refinedObjects[r.template]??studies[r.template]??commodityArt[r.template]);
       const light=lightVector(r.overrides.lightAngle??lightDefaults.lightAngle,r.overrides.lightElevation??lightDefaults.lightElevation);
-      if(r.templateVersion>=3)projected(d,{style,seed:r.seed,lod,wear:r.params.wear,light,template:r.template,params:r.params,overrides:r.overrides,view:o.view,templateVersion:r.templateVersion});
+      if(r.templateVersion>=3){
+       const ctx={style,seed:r.seed,lod,wear:r.params.wear,light,template:r.template,params:r.params,overrides:r.overrides,view:o.view,templateVersion:r.templateVersion};
+       if(r.templateVersion===4&&assemblyTemplates.includes(r.template))drawCommodityAssembly(d,ctx);
+       else projected(d,ctx);
+      }
       else template(d,{style,seed:r.seed,lod,wear:r.params.wear,light});
     });
     return {commands:d.commands,markCount:d.markCount,recipe:r,options:o,style};

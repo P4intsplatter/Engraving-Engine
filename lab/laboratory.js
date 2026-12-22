@@ -59,4 +59,7 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('json').addEventListener('click',()=>download(new Blob([JSON.stringify(recipe,null,2)],{type:'application/json'}),recipe.template+'-'+recipe.seed+'.json'));
 $('png').addEventListener('click',()=>{if(result)result.canvas.toBlob(blob=>{if(blob)download(blob,recipe.template+'-'+recipe.seed+'.png');else status('PNG export failed.',true);});});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('recipe').value);status('Recipe copied.');}catch{ $('recipe').focus();$('recipe').select();status('Select and copy the recipe manually.');}});
+const requested=new URLSearchParams(location.search).get('commodity');
+const requestedItem=commodityCatalog.find(item=>item.id===requested);
+if(requestedItem)recipe=defaultRecipe(requestedItem.template,recipe.style,recipe.seed);
 sync();draw();

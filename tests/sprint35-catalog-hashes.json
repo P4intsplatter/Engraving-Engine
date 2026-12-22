@@ -1,0 +1,790 @@
+[
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-hard_tack",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "84238b9aa3fb0780d6345e4ea8bd30de6e11708350a0c7ec5d084178cb626640"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-hard_tack",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "197dfd734584753e35542947e9b877ed68a9b48be1d7ef823b243397d55e0cf9"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-cornmeal",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "c5dd23c87cab3a6912c5a22a511fbef6c8a9b5d63bc14558afeb635712df4d82"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-cornmeal",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "9bbbdd6b3e8c20df58e82468b796cda674a05dfa2c029917d2ff4fffd30073ce"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-salt_pork",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "4bbe9d1853ff113e9d4cbdd6ebe0f64e882453a899d1dcf4491d3d0edbd5ac28"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-salt_pork",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "35f08ee375965a4f85fad45a0238fc97140ede6f425b72f9a7bae5525b5e1add"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-dried_beans",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "309ac80897b66bf6b6bbb4015598b16af84856e51cc252fe62eb60eaa6716d49"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-dried_beans",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "7f26ab5ffd29e92730e7f88eabafbc16e46221044b5c9abfb4a7355c6170255e"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-coffee_beans",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "06b964b1932497440c832e8b5553991503c728477ecf10a7dc1c7fc150c40263"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-coffee_beans",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "ff23cf480bd2d67a675b90acd0dbc397253e6c1f236269992b1cd7d8ccd7bd9b"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-canned_peaches",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "fbf9e14db6ef9669fcb906aabd75feb01514d2b4753ba1bea3ec9c19adbf60d1"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-canned_peaches",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "fac21ac1f240f3988c84f24b4317a6184dd39848d312d1d91165e1cdec05b3c1"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-iron_ore",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "44b94169e2d45c45078bfa014f7e1bcc5253e2a0524f91ed2d3dc5dc8dd28ce3"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-iron_ore",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "93a8f894b4b3e1f89f31838cb20fa1ca083a2f7ecb5e959a24575767c4c9d053"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-copper_ingots",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "cf8323dd4d90ab3c0cbe8c7ecd215eaa010941b73151e2c1fa6a406b8545306c"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-copper_ingots",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "3abfeb11ca26009c72a795a3a07634546ce8b3256532621c5126bc5ed5f76240"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-silver_bullion",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "f11cd6e09b31a6c7491eae96c859787fa30238c40868f35e679ecd7841ffc0a4"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-silver_bullion",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "6b2955787d56f1e98601f9c943b40b4ec494c84bbc878d6bb5cae4eabfef0b99"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gold_dust",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "25a1b758af8e8af9ae28dccce0be4bcb934d18d5c30ad8a544911b2a49d054c4"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gold_dust",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "bb4e79247f1da5e51fd9b3ef8012ef1b6842f0aef2781cab306df795059be814"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "73d81e1e8a85032a77aa4104ec4c21e99d8a8fad203f6a19de414f270576bfd5"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "bcedfaec64ab2d9edd413affccd6a9bf780d24a8512e86780ee4a3eacb15f35f"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "e1b47ad0b242b866593486255587cb1c5b9d690f898e83218f1782a574affd18"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-pine_timber",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "06b6f2272d541b644b4d45fb4378ee1348389da2173f1097408884989bfeebf8"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-cedar_shingles",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "d3343ea1add63966214156a1a0f3f94286e8c96881f1f55c65fa3fe5f531ebca"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-cedar_shingles",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "7efcea1d2b2fbd7f730210a218d07f3ab7e8ba5309de316dce3e794d9258c754"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-wagon_spokes",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "3278f0a4c9b5713981c91a690a2e1bf99ada64e52851113f7a8c30518d7ff6ef"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-wagon_spokes",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "9f0970e7f10e3b80d471bfcd1573ec644d392d8cd7b067956d179143587e8f15"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-redwood_planks",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "46b2537e67b9e8fbcc69a33a1c0754247ca10115c5d320ff7264667ffe378f95"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-redwood_planks",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "8a980a56c91d14de0f96e8a03600012fffa65e7b9751a275dffb5c3d261bb4f0"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-canvas_bolt",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "899280c9558ab046e11cb94b2dcc9234c4326502316ab2ee1d3723fb341c0d16"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-canvas_bolt",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "fa4994226bf38a5e9643787fb36873eb8cab98e5a8720c6bf16bf3e4e7da815f"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-denim_bolts",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "dea7becb1a773733ea4b5b4f8d7e62711713456de6f82ee04576ffe015c40153"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-denim_bolts",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "8d6f3f1d6339cab218cfd44d618d67ac09816e0b4f73878340d148c2d317b4dc"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-wool_blankets",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "343d0d3d5ff69362c8d659efd904c5317edcba61ec2784c9e9f3fbdb0185c9be"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-wool_blankets",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "97278385beea9ab8e33d3eb8f1e76a8a7daac7b5b989839b29b522ee3dbe1d8c"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-picks_shovels",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "1c4190881118bc61162e574ed2f582e5d39981c214889156f7a9f5cae4ab6769"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-picks_shovels",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "fb5d50518e18e7e6d48be7d4ee60eadf46455f65c4313d3b5f7c9ff2031249a8"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "28d148c0eaeb9aba6c295c98067edaede6543d0a49785200a76028c8047bc50d"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "211ce5ef54df0095fcf051cf3e0e2c4137c32528e03d9359b51fb3b03dda6ceb"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "a25598286d3b249139dc1da431c6ba0c817e66aeb0bf3bd939b061eef60fc06b"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 3,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "c1e38aba3834b048c68d42a39a0c3acec3619342fb8d5965b712d1fb5507cdec"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 4,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "06d05ce1a75654c357f1cd9b3bd9bdac94e5717bafa8bd9b6b8248266e8e19fb"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-gateway_whiskey",
+      "templateVersion": 4,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2,
+        "bulge": 0.17
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "c14fc6e2c8aabb365e0c6729edf03f2ee4faa3038f6be5b16aa4c5d4e885b3fc"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-bituminous_coal",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 40,
+    "hash": "5940b851dcec52a18abf0803b3dbfc6760f72f91cfdf26587c893fa1eb342725"
+  },
+  {
+    "recipe": {
+      "schemaVersion": 1,
+      "template": "goods-bituminous_coal",
+      "templateVersion": 2,
+      "seed": 18472,
+      "style": "copperplate",
+      "params": {
+        "width": 1,
+        "height": 1,
+        "wear": 0.2
+      },
+      "overrides": {}
+    },
+    "size": 256,
+    "hash": "a8ea0b9cfe6b5504919c71d3bda816e039c8220663c4dcef2597627d859837c1"
+  }
+]

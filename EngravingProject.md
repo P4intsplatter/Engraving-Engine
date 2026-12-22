@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.2  
+**Document version:** 1.3  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -345,7 +345,7 @@ User review identified unengraved patches below the upper hoop that changed as l
 - [x] Reproduce the two reported settings in the lab and compare 15°, 30°, 57°, 75°.
 - [x] Preserve version 1–3 command hash regression fixtures.
 - [x] Chromium coverage regression at the reported settings (CI run 51185395802).
-- [ ] Visual acceptance at the reported settings.
+- [x] User approved improved barrel shading and directed work to continue.
 
 **Gate:** Do not apply the new shading indiscriminately to other families until this reference is reviewed. Retain code-only rendering and measured icon-size costs. Blank highlights are legitimate; randomly relocated patches or missing midtone coverage are not.
 
@@ -357,6 +357,8 @@ User review identified unengraved patches below the upper hoop that changed as l
 - Review every commodity at 40, 80, 128 and 256 pixels. Require internally consistent construction, no unintended overlap or clipping, recognizable silhouettes, acceptable mark density, and useful control ranges.
 - Record actual browser timing, recipe size, and side-by-side comparison. Keep fallback adapter available; do not deploy to the game until the production quality gate is met.
 - **Exit gate:** All 20 commodities individually accepted or explicitly deferred with a fallback. Only then unlock M4.
+
+**Sprint 3.6 implementation:** 13 additional v4 commodity assemblies (hard tack, tins, copper/silver ingots, timber, shingles, planks, spokes, canvas/denim bolts, blankets, ore/coal). Whiskey retains the barrel v4 reference. Six are deferred to legacy v2: cornmeal, dried beans, coffee, salt pork, gold dust and picks/shovels. These need deformable, concave or compound component geometry, not forced rigid approximations. The lab review gallery classifies every item and allows v2/v4 comparison at four resolutions. Host resolver `fallbackDeferred: true` explicitly routes six deferred assets to the existing game art. None of the 13 new candidates are automatically deemed visually approved merely because their geometry/raster checks pass.
 
 ### M4 — Modular illustration families
 
