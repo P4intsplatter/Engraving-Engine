@@ -21,9 +21,10 @@ with sync_playwright() as p:
     assert page.locator("#lightAngle").is_disabled()
     page.locator("#version").select_option("2")
     assert '"templateVersion": 2' in page.locator("#recipe").input_value()
-    page.locator("#lightAngle").fill("-45")
-    page.locator("#recipe").wait_for()
-    page.wait_for_function("document.querySelector('#recipe').value.includes('\"lightAngle\": -45')")
+    page.locator("#lightAngle").press("Home")
+    page.locator("#lightAngle").press("ArrowRight")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).overrides.lightAngle === -175")
+    page.wait_for_timeout(250)
     page.locator("#study").select_option("study-iron")
     assert "study-iron" in page.locator("#recipe").input_value()
     page.locator('[data-template="barrel"]').click()
@@ -45,6 +46,7 @@ with sync_playwright() as p:
         with page.expect_download() as info:
             page.locator(control).click()
         assert info.value.suggested_filename.endswith(ext)
+    page.screenshot(path="benchmarks/lab-desktop.png",full_page=True)
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors, errors
