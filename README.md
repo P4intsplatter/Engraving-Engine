@@ -1,5 +1,5 @@
-# Engraving Engine — Sprint 3.6: commodity review
-Version 0.3.6-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Sprint 3.7: reference-assisted authoring
+Version 0.3.7-alpha.1 · Standalone Dust to Dollars subsystem.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -10,7 +10,20 @@ On Windows, use `py -m http.server 8000` if Python is installed under the Python
 
 Select one of the 20 production commodities, four specimens, or a surface/material study and adjust the recipe and light. Barrel and whiskey now default to version 4, with stable surface-following marks; version 3 remains selectable for direct comparison. Select **Load barrel lighting benchmark** to recreate the reported settings at 30° (change only elevation to 57°). Thirteen more commodities now default to v4 projected assemblies; the cylinder, cone, and cube retain version 3. Use the [catalog review gallery](catalog-review.html) to compare every commodity with its legacy version at 40, 80, 128, or 256 px. Six deferred goods retain v2. Camera azimuth/elevation, width/height and barrel bulge are editable; choose Wireframe to inspect construction. Explicit legacy versions remain available. Export a PNG or compact JSON from the preview. The JSON editor is editable: apply valid JSON to reproduce an illustration. The transparent option leaves the background clear; filled paper-colored object surfaces retain opaque negative-space ink treatment.
 
+## Reference Studio
+Open [Reference Studio](reference-studio.html). Load the crossed hand tools or the gold pan example, or start with a blank construction. Upload a local PNG, JPEG, WebP or basic SVG (up to 8 MB); trace a silhouette or enclosed regions, or draw each component manually. Correct vertices and cutouts, set material/relief/grain axis, reorder components, and adjust the light. Export JSON and PNG, or import a previous JSON recipe.
+
+The uploaded image is only a temporary editor underlay. Exported JSON stores the outline coordinates, components and shading settings; no bitmap, SVG source, external URL or executable code. The same renderer consumes the recipe:
+
+```js
+const recipe = JSON.parse(savedReferenceJson);
+const {canvas} = new EngravingEngine().render(recipe, {width:80, background:'transparent'});
+```
+
+Automatic tracing works best on clean, closed line art; crossing parts, holes and material regions may need manual corrections. Reference relief is fixed-view, not a rotatable 3D mesh. The six deferred commodity defaults remain unchanged pending visual approval.
+
 ## Source
+- `src/reference/`: polygon validation, local raster tracing, material-aware shallow relief engraving and authored presets.
 - `src/engine.js`: public render and command-generation API.
 - `src/core/`: normalized JSON recipes, styles, independent component seeds, drawing command model.
 - `src/primitives/marks.js`: legacy mark generation; `flow.js`: smooth, tone-dependent tapered ink ribbons.

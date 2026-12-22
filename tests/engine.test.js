@@ -236,3 +236,51 @@ test('new commodity versions retain stable construction under lighting and expos
   assert.deepEqual(a.commands,e.generateCommands(JSON.parse(JSON.stringify(r)),{width:80}).commands);
  }
 });
+
+import {defaultReferenceRecipe,referenceComponent,validateReferenceRecipe} from '../src/engine.js';
+import {toolsReference,goldReference} from '../src/reference/presets.js';
+import {referenceTone} from '../src/reference/render.js';
+import {traceRaster} from '../src/reference/trace.js';
+import {area} from '../src/reference/geometry.js';
+const boxPoints=[[20,20],[160,20],[160,160],[20,160]];
+test('reference recipes are compact, deterministic, image-free and retain geometry under lighting',()=>{
+ for(const r of [toolsReference(),goldReference()]){
+  const a=e.generateCommands(r),b=e.generateCommands({...r,overrides:{lightAngle:35,lightElevation:30}});
+  assert.deepEqual(a,e.generateCommands(JSON.parse(JSON.stringify(r))));
+  assert.ok(a.markCount>100);assert.notDeepEqual(a.commands,b.commands);
+  for(const op of ['clip','stroke'])assert.deepEqual(a.commands.filter(c=>c.op===op),b.commands.filter(c=>c.op===op));
+  const w=e.generateCommands(r,{view:'wireframe'});
+  assert.equal(w.markCount,r.components.length);
+  assert.ok(w.commands.every(c=>c.op==='stroke'));
+  assert.ok(JSON.stringify(a.recipe).length<10000);
+ }
+});
+test('reference validates strict polygons, cutouts, IDs, materials and limits',()=>{
+ const c=referenceComponent('a','Component',boxPoints),r=defaultReferenceRecipe([c]);
+ assert.deepEqual(e.validateRecipe(r),r);
+ assert.doesNotThrow(()=>validateReferenceRecipe({...r,components:[{...c,holes:[[[40,40],[80,40],[80,80],[40,80]]]}]}));
+ for(const bad of [{...r,style:['copperplate']},{...r,source:'data:image/png;base64,abc'},{...r,components:[c,c]},
+  {...r,components:[{...c,points:[[20,20],[160,160],[160,20],[20,160]]}]},
+  {...r,components:[{...c,holes:[[[0,0],[50,0],[50,50]]]}]},
+  {...r,components:[{...c,material:'unknown'}]},{...r,components:[{...c,depth:2}]},
+  {...r,components:[{...c,points:Array.from({length:129},()=>[0,0])}]}])assert.throws(()=>e.validateRecipe(bad));
+});
+test('convex and concave relief reverse the lighting response; flat treatment is uniform',()=>{
+ const c=referenceComponent('a','Component',boxPoints,{surface:'convex',depth:1}),l=lightVector(0,30);
+ const a=referenceTone(c,l),b=referenceTone({...c,surface:'concave'},l),flat=referenceTone({...c,surface:'flat'},l);
+ assert.ok((a(40,90)-a(140,90))*(b(40,90)-b(140,90))<0);
+ assert.equal(flat(40,90),flat(140,90));
+});
+test('reference trace separates closed regions, fills silhouettes, and ignores transparent background',()=>{
+ const w=64,h=64,pixels=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const a=x>=4&&x<=28&&y>=8&&y<=32&&(x<=5||x>=27||y<=9||y>=31);
+  const b=x>=36&&x<=54&&y>=12&&y<=40&&(x<=37||x>=53||y<=13||y>=39);
+  if(a||b)pixels[(y*w+x)*4+3]=255;
+ }
+ const silhouettes=traceRaster(pixels,w,h),regions=traceRaster(pixels,w,h,{mode:'regions'});
+ assert.equal(silhouettes.length,2);assert.equal(regions.length,2);
+ assert.ok(Math.abs(area(silhouettes[0]))>Math.abs(area(regions[0])));
+ for(const p of [...silhouettes,...regions])assert.doesNotThrow(()=>validateReferenceRecipe(defaultReferenceRecipe([referenceComponent('a','Trace',p)])));
+ assert.deepEqual(traceRaster(new Uint8ClampedArray(w*h*4),w,h),[]);
+});

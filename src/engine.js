@@ -1,5 +1,7 @@
 import {validateRecipe,validateOptions,profiles,defaultRecipe,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion} from './core/recipe.js';
 import {assemblyTemplates,drawCommodityAssembly} from './templates/commodities/projected-catalog.js';
+import {validateReferenceRecipe} from './reference/recipe.js';
+import {generateReferenceCommands} from './reference/render.js';
 import {projected} from './templates/projected.js';
 import {Drawing} from './core/commands.js';
 import {objects} from './templates/objects.js';
@@ -10,10 +12,12 @@ export {commodityCatalog,commodityTemplates} from './templates/commodities/catal
 import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
 export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion,validateRecipe};
-export const ENGINE_VERSION='0.3.6-alpha.1';
+export {defaultReferenceRecipe,referenceComponent,validateReferenceRecipe} from './reference/recipe.js';
+export const ENGINE_VERSION='0.3.7-alpha.1';
 export class EngravingEngine {
-  validateRecipe(recipe){return validateRecipe(recipe);}
+  validateRecipe(recipe){return recipe?.schemaVersion===2?validateReferenceRecipe(recipe):validateRecipe(recipe); }
   generateCommands(recipe,options={}){
+    if(recipe?.schemaVersion===2)return generateReferenceCommands(recipe,options);
     const r=validateRecipe(recipe),o=validateOptions(options);
     const style={...profiles[r.style],...r.overrides};
     // Keep fine copperplate marks readable at the host's 40px icon size. Legacy templates remain untouched.

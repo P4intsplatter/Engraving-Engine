@@ -162,5 +162,78 @@ with sync_playwright() as p:
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).template === 'goods-hard_tack'")
     assert '"templateVersion": 4' in page.locator("#recipe").input_value()
     assert not errors, errors
+    # Reference authoring: no source image is required to reproduce exported art.
+    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "reference-studio.html")
+    page.locator("#result canvas").wait_for()
+    recipe = lambda: json.loads(page.locator("#recipe").input_value())
+    assert len(recipe()["components"]) == 7
+    assert recipe()["schemaVersion"] == 2
+    for control,ext in [("#export-png",".png"),("#export-recipe",".json")]:
+        with page.expect_download() as info:
+            page.locator(control).click()
+        assert info.value.suggested_filename.endswith(ext)
+    page.locator("#preset").select_option("gold")
+    page.locator("#load-preset").click()
+    assert len(recipe()["components"]) == 4
+    page.locator("#view").select_option("wireframe")
+    page.locator("#view").select_option("engraving")
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="black" stroke-width="3"/></svg>'
+    page.locator("#reference-file").set_input_files({"name":"outline.svg","mimeType":"image/svg+xml","buffer":svg})
+    page.wait_for_function("!document.querySelector('#trace-silhouette').disabled")
+    page.locator("#trace-silhouette").click()
+    assert len(recipe()["components"]) == 1
+    assert len(recipe()["components"][0]["points"]) >= 4
+    page.locator("#trace-regions").click()
+    assert len(recipe()["components"]) == 1
+    page.locator("#material").select_option("wood")
+    page.locator("#surface").select_option("concave")
+    assert recipe()["components"][0]["material"] == "wood"
+    assert recipe()["components"][0]["surface"] == "concave"
+    page.locator("#draw-hole").click()
+    editor = page.locator("#editor")
+    for x,y in [(100,100),(140,100),(140,140),(100,140)]:
+        b=editor.bounding_box()
+        editor.click(position={"x":x*b["width"]/256,"y":y*b["height"]/256})
+    page.locator("#finish").click()
+    assert len(recipe()["components"][0]["holes"]) == 1
+    page.locator("#undo").click()
+    assert len(recipe()["components"][0]["holes"]) == 0
+    page.locator("#preset").select_option("blank")
+    page.locator("#load-preset").click()
+    assert len(recipe()["components"]) == 0
+    page.locator("#draw-component").click()
+    for x,y in [(60,60),(180,60),(180,180),(60,180)]:
+        b=editor.bounding_box()
+        editor.click(position={"x":x*b["width"]/256,"y":y*b["height"]/256})
+    page.locator("#finish").click()
+    assert len(recipe()["components"]) == 1
+    previous=recipe()
+    page.locator("#recipe").fill('{"schemaVersion":2,"source":"unwanted"}')
+    page.locator("#apply-recipe").click()
+    assert page.locator("#status").evaluate("(el)=>el.classList.contains('error')")
+    page.locator("#recipe").fill(json.dumps(previous))
+    page.locator("#apply-recipe").click()
+    assert recipe() == previous
+    page.locator("#preset").select_option("tools")
+    page.locator("#load-preset").click()
+    page.screenshot(path="benchmarks/lab-reference-studio.png",full_page=True)
+    ref_metrics=page.evaluate("""async () => {
+      const {EngravingEngine}=await import('/src/engine.js');
+      const {toolsReference,goldReference}=await import('/src/reference/presets.js');
+      const engine=new EngravingEngine(),rows=[];
+      for(const recipe of [toolsReference(),goldReference()])for(const width of [40,80,128,256]){
+        const a=engine.render(recipe,{width,background:'transparent'});
+        const b=engine.render(JSON.parse(JSON.stringify(recipe)),{width,background:'transparent'});
+        const d=a.canvas.getContext('2d').getImageData(0,0,width,width).data;
+        let ink=0;for(let i=0;i<d.length;i+=4)if(d[i]<170&&d[i+3]>64)ink++;
+        if(ink<5||d[3]!==0||a.canvas.toDataURL()!==b.canvas.toDataURL())throw Error('Reference raster failed: '+width);
+        rows.push({components:recipe.components.length,width,ink,renderMs:a.renderMs,recipeBytes:a.recipeBytes});
+      }
+      return rows;
+    }""")
+    print("REFERENCE_METRICS",json.dumps(ref_metrics,separators=(",",":")))
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert not errors, errors
     browser.close()
     print("Browser smoke test passed")

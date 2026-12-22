@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.3  
+**Document version:** 1.4  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -360,11 +360,25 @@ User review identified unengraved patches below the upper hoop that changed as l
 
 **Sprint 3.6 implementation:** 13 additional v4 commodity assemblies (hard tack, tins, copper/silver ingots, timber, shingles, planks, spokes, canvas/denim bolts, blankets, ore/coal). Whiskey retains the barrel v4 reference. Six are deferred to legacy v2: cornmeal, dried beans, coffee, salt pork, gold dust and picks/shovels. These need deformable, concave or compound component geometry, not forced rigid approximations. The lab review gallery classifies every item and allows v2/v4 comparison at four resolutions. Host resolver `fallbackDeferred: true` explicitly routes six deferred assets to the existing game art. None of the 13 new candidates are automatically deemed visually approved merely because their geometry/raster checks pass. Chromium CI run 51189679364 passed 80 commodity raster checks and the review gallery.
 
+### M3.7 — Reference-assisted authoring
+
+The existing procedural geometry is useful for regular solids. Complex silhouettes, overlapping tools, deformable materials and irregular goods need a human-correctable alternative, rather than more approximate rigid assemblies.
+
+- [x] Separate browser Reference Studio: local PNG, JPEG, WebP or basic SVG as temporary authoring underlay, never part of runtime recipes.
+- [x] Trace outer silhouettes or enclosed regions; threshold and simplification controls; manual outlines, editable vertices, cutouts and component order.
+- [x] Assign material, grain axis, shallow convex/concave/cylindrical relief, light and ink style; preview wireframe and engraving.
+- [x] Versioned schema 2 data-only recipe; strict validation, bounded complexity, deterministic rendering from the same recipe, independent of source pixels.
+- [x] Crossed pick and shovel and placer gold pan as demonstrator recipes, not production replacements.
+- [ ] Owner review using real reference outlines; establish acceptable silhouette and mark fidelity at inventory size before migrating deferred commodities.
+- [ ] Later: reusable curves, richer material-specific marks and depth-aware surfaces where justified by visual review.
+
+**Scope:** Fixed-view relief, not a 3D reconstruction or automatic semantic segmentation. Runtime camera rotation of reference illustrations is intentionally unsupported. Existing schema 1 commodity recipes are preserved. All six deferred production assets retain their fallback disposition until individually approved.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
 
-**Dependency:** M3.5 and M3.6 geometry/quality gates must pass before work begins.
+**Dependency:** M3.5, M3.6 and M3.7 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.
