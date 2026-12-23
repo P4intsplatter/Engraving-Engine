@@ -4,6 +4,10 @@
 
 The primary goal is now a streamlined reference-to-engraving production workflow: supply a reference image, use a persistent D2D historical style profile and a generative artist to interpret it, automatically prepare the result, approve it, and export game-ready files. The existing procedural engine and Reference Studio remain available and unchanged, particularly for dynamic artwork where procedural rendering is useful.
 
+## Approved artistic direction (G0 in progress)
+
+The [versioned D2D profiles](profiles/README.md) define one visual family: moderately bold Victorian trade-catalog engraving for inventory goods, more detailed newspaper wood engraving for larger player-facing art, and reserved fine-line portraits. The [first benchmark sheet](benchmarks/g0/benchmark-01.png) has an owner-approved commodity aesthetic. See [G0 evidence and open gates](benchmarks/g0/README.md); individual commodity and newspaper proofs are still pending.
+
 ## New roadmap (planned, not implemented)
 
 - **G0:** prove the aesthetic and manual ChatGPT-assisted workflow on a few representative references.
@@ -98,6 +102,6 @@ Optional browser smoke test: `python tests/browser-smoke.py` with Python Playwri
 
 ## Current next step
 
-Begin **G0** in [EngravingProject.md](EngravingProject.md): establish the first D2D engraving profile and compare ChatGPT-assisted reference transformations (starting with canned peaches, cornmeal and a barrel) at actual inventory display size. Implement the manual-assisted production vertical slice in G1 only once the proof is reviewed. The legacy commodity quality gate and M4–M7 expansion roadmap are suspended as prerequisites for the new production workflow.
+Continue **G0** in [EngravingProject.md](EngravingProject.md): use the approved style direction to generate individual commodity masters (starting with canned peaches, cornmeal and hard tack) and compare at actual inventory display size. Create a larger newspaper illustration proof. Implement the manual-assisted production vertical slice in G1 only once the proof is reviewed. The legacy commodity quality gate and M4–M7 expansion roadmap are suspended as prerequisites for the new production workflow.
 
 Historical procedural benchmarks remain available: [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp), [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions), [Sprint 3 handoff](SPRINT_03.md), [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp), [geometry handoff](SPRINT_035.md), [barrel shading proof](benchmarks/barrel-shading.webp), [shading handoff](SPRINT_035_SHADING.md), and [Sprint 3.6 commodity review](SPRINT_036.md).
