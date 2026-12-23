@@ -88,10 +88,32 @@ export function fitRect(bounds,w,h,padding=6){
  let s=Math.min((w-2*padding)/bounds.width,(h-2*padding)/bounds.height),width=Math.max(1,Math.round(bounds.width*s)),height=Math.max(1,Math.round(bounds.height*s));return {x:Math.floor((w-width)/2),y:Math.floor((h-height)/2),width,height};
 }
 export function exportPlan({request,approved,rightsNote,masterExt,masterSha,masterWidth,masterHeight,derivativeSha,treatment,warning,removeBackground,removeDebris,debris}){
- if(!approved||!rightsNote.trim())throw Error('Approval and source rights note required');
+ if(!approved)throw Error('Approval required');
+ const note=typeof rightsNote==='string'?rightsNote.trim():'';
  const id=safeId(request.assetId);if(!rasterTypes[masterExt]||! /^[0-9a-f]{64}$/.test(masterSha)||! /^[0-9a-f]{64}$/.test(derivativeSha))throw Error('Invalid file identity');
  if(request.fidelity==='direct'&&request.source.sha256!==masterSha)throw Error('Direct-use master must match source bytes');
- return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,model:request.model||'',sourceRights: rightsNote.trim(),review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:'g1.1',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,removeDebris,debris,treatment,padding:6}};
+ return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,model:request.model||'',sourceRights:note||null,sourceReview:note?'recorded note':'owner-vetted workflow; no per-asset rights note supplied',review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:'g1.1',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,removeDebris,debris,treatment,padding:6}};
+}
+// One accepted revision per asset ID. Callers decide whether to replace an existing entry.
+export function saveBatchAsset(batch,entry,{replace=false}={}){
+ const id=safeId(entry.manifest.assetId);
+ if(entry.manifest.status!=='approved'||!entry.manifest.review?.approved)throw Error('Approval required');
+ if(batch.has(id)&&!replace)throw Error('Asset already saved; confirm replacement');
+ batch.set(id,entry);
+}
+export function batchFiles(batch){
+ if(!batch.size)throw Error('Save at least one asset');
+ const encode=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n');
+ const files=[],assets=[];
+ for(const [id,{manifest,master,derivative}] of batch){
+  safeId(id);
+  if(manifest.assetId!==id||manifest.status!=='approved'||!manifest.review?.approved)throw Error('Invalid batch entry');
+  const metadata='metadata/'+id+'/';
+  files.push({path:manifest.master.path,data:master},{path:manifest.derivative.path,data:derivative},{path:metadata+'manifest.json',data:encode(manifest)},{path:metadata+'request.json',data:encode(manifest.request)});
+  assets.push({assetId:id,manifest:metadata+'manifest.json',master:manifest.master.path,derivative:manifest.derivative.path});
+ }
+ files.push({path:'manifest.json',data:encode({schemaVersion:1,packageType:'engraving-studio-batch',assets})});
+ return files;
 }
 // ZIP store (no compression): local-file headers and central directory, ASCII safe paths.
 const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});

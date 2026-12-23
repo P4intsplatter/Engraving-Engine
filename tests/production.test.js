@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {preparePixels,fitRect,rasterFormat,makeRequest,exportPlan,makeZip,crc32} from '../src/production/core.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {preparePixels,fitRect,rasterFormat,makeRequest,exportPlan,makeZip,crc32,saveBatchAsset,batchFiles} from '../src/production/core.js';
 const img=(w,h,fill=255)=>new Uint8ClampedArray(w*h*4).map((_,i)=>i%4===3?255:fill);
 test('connected exterior removed; enclosed white survives',()=>{let b=img(9,9);for(let y=2;y<=6;y++)for(let x=2;x<=6;x++)if(x===2||x===6||y===2||y===6)b.fill(0,(y*9+x)*4,(y*9+x)*4+3);let r=preparePixels(b,9,9);assert.equal(r.data[3],0);assert.equal(r.data[(4*9+4)*4+3],255);assert.deepEqual(r.bounds,{x:2,y:2,width:5,height:5});assert.equal(b[3],255);});
 test('nonwhite background retained and grayscale preserved',()=>{let r=preparePixels(img(6,6,190),6,6);assert.equal(r.data[0],190);assert.equal(r.data[3],255);assert.ok(r.warning);});
@@ -8,7 +8,7 @@ test('fit preserves aspect within padding',()=>assert.deepEqual(fitRect({width:5
 test('raster signatures reject text',()=>{assert.equal(rasterFormat(new Uint8Array([255,216,255])),'jpg');assert.throws(()=>rasterFormat(new TextEncoder().encode('<svg>')));});
 const req=makeRequest({id:'canned_peaches',name:'Canned Peaches',base:{profileId:'b',profileVersion:'1',styleClauses:['BASE'],excludeClauses:['NO']},role:{profileId:'r',profileVersion:'1',parent:{profileId:'b',profileVersion:'1'},styleClauses:['ROLE'],excludeClauses:['NEVER'],framing:{composition:'single object',aspectRatio:'square',background:'white'},styleReferenceIds:['style']},source:{filename:'a.png'},requestId:'test-id'});
 test('request combines parent and role and identity',()=>{assert.match(req.prompt,/BASE/);assert.match(req.prompt,/ROLE/);assert.equal(req.assetId,'canned_peaches');});
-test('approval and rights are required; exact master and derivative paths',()=>{let p={request:req,masterExt:'png',masterSha:'a'.repeat(64),derivativeSha:'b'.repeat(64),rightsNote:'owner-created',masterWidth:100,masterHeight:100};assert.throws(()=>exportPlan({...p,approved:false}));assert.throws(()=>exportPlan({...p,approved:true,rightsNote:''}));let m=exportPlan({...p,approved:true});assert.equal(m.derivative.path,'assets/commodities/canned_peaches.png');assert.equal(m.master.path,'assets/masters/canned_peaches/test-id.png');});
+test('approval required; rights note optional; exact master and derivative paths',()=>{let p={request:req,masterExt:'png',masterSha:'a'.repeat(64),derivativeSha:'b'.repeat(64),rightsNote:'owner-created',masterWidth:100,masterHeight:100};assert.throws(()=>exportPlan({...p,approved:false}));assert.equal(exportPlan({...p,approved:true,rightsNote:''}).sourceRights,null);let m=exportPlan({...p,approved:true});assert.equal(m.derivative.path,'assets/commodities/canned_peaches.png');assert.equal(m.master.path,'assets/masters/canned_peaches/test-id.png');});
 test('ZIP CRC, header and unsafe path checks',async()=>{const data=new TextEncoder().encode('123456789');assert.equal(crc32(data),0xcbf43926);assert.throws(()=>makeZip([{path:'../no',data}]));const b=new Uint8Array(await makeZip([{path:'manifest.json',data}]).arrayBuffer());let v=new DataView(b.buffer);assert.equal(v.getUint32(0,true),0x04034b50);assert.equal(v.getUint32(14,true),0xcbf43926);assert.equal(v.getUint32(b.length-22,true),0x06054b50);});
 
 const transparent=(w,h)=>new Uint8ClampedArray(w*h*4);
@@ -25,3 +25,23 @@ const args={id:'cornmeal',name:'Cornmeal',base:{profileId:'b',profileVersion:'1'
 test('provider and model are provenance, not prompt styling',()=>{let a=makeRequest({...args,provider:'Gemini',model:'Nano Banana 3'}),b=makeRequest({...args,provider:'ChatGPT'});assert.equal(a.provider,'Gemini');assert.equal(a.model,'Nano Banana 3');assert.equal(a.prompt,b.prompt);assert.throws(()=>makeRequest({...args,provider:'unknown'}));});
 test('restore avoids forced restyling, reinterpret redraws, reimagine permits composition change',()=>{let a=makeRequest({...args,fidelity:'restore'}),b=makeRequest({...args,fidelity:'reinterpret'}),c=makeRequest({...args,fidelity:'reimagine'});assert.match(a.prompt,/preserve the original composition/);assert.doesNotMatch(a.prompt,/BASE|ROLE/);assert.match(b.prompt,/Redraw/);assert.match(c.prompt,/substantial changes/);assert.throws(()=>makeRequest({...args,fidelity:'toString'}));});
 test('direct reference carries no generation prompt or provider; approval still mandatory',()=>{let r=makeRequest({...args,fidelity:'direct',source:{filename:'ref.png',sha256:'a'.repeat(64)},provider:'Gemini',model:'X',direction:'discard'});assert.equal(r.prompt,'');assert.equal(r.provider,'Source (no generation)');assert.equal(r.model,'');assert.equal(r.direction,'');assert.deepEqual(r.styleReferenceIds,[]);let p={request:r,masterExt:'png',masterSha:'a'.repeat(64),derivativeSha:'b'.repeat(64),rightsNote:'owner-created',masterWidth:100,masterHeight:100};assert.throws(()=>exportPlan({...p,approved:false}));assert.equal(exportPlan({...p,approved:true}).provider,'Source (no generation)');assert.throws(()=>exportPlan({...p,approved:true,masterSha:'c'.repeat(64)}),/match source bytes/);});
+
+const approvedEntry=(id='canned_peaches')=>{
+ const request={...req,assetId:id};
+ const manifest=exportPlan({request,approved:true,masterExt:'png',masterSha:'a'.repeat(64),derivativeSha:'b'.repeat(64),masterWidth:100,masterHeight:100});
+ return {manifest,master:new Uint8Array([1,2,3]),derivative:new Uint8Array([4,5,6])};
+};
+test('batch preserves two asset identities with unique paths and metadata',async()=>{
+ const batch=new Map();saveBatchAsset(batch,approvedEntry());saveBatchAsset(batch,approvedEntry('cornmeal'));
+ const files=batchFiles(batch);assert.equal(files.length,9);assert.equal(new Set(files.map(f=>f.path)).size,9);
+ const index=JSON.parse(new TextDecoder().decode(files.find(f=>f.path==='manifest.json').data));
+ assert.deepEqual(index.assets.map(a=>a.assetId),['canned_peaches','cornmeal']);
+ assert.equal(index.assets[1].manifest,'metadata/cornmeal/manifest.json');assert.ok((await makeZip(files).arrayBuffer()).byteLength>0);
+});
+test('batch replacement requires confirmation and preserves unique item; empty cannot export',()=>{
+ const batch=new Map();const e=approvedEntry();saveBatchAsset(batch,e);
+ assert.throws(()=>saveBatchAsset(batch,approvedEntry()),/confirm replacement/);
+ const revised=approvedEntry();saveBatchAsset(batch,revised,{replace:true});assert.equal(batch.size,1);assert.equal(batch.get('canned_peaches'),revised);
+ batch.clear();assert.throws(()=>batchFiles(batch),/Save at least one/);
+});
+test('unapproved items cannot enter batch',()=>{const e=approvedEntry();e.manifest.review.approved=false;assert.throws(()=>saveBatchAsset(new Map(),e),/Approval required/);});
