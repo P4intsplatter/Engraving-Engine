@@ -22,9 +22,9 @@
   "roles": [
     {
       "id": "commodity-inventory",
-      "version": "1.0",
-      "path": "commodity-inventory.json",
-      "status": "approved aesthetic; production assets pending"
+      "version": "1.1",
+      "path": "commodity-inventory-v1.1.json",
+      "status": "approved aesthetic; anti-mechanical guidance revised; asset proof pending"
     },
     {
       "id": "newspaper-plate",
