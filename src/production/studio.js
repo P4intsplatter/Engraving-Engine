@@ -1,4 +1,4 @@
-import {commodityCatalog} from '../templates/commodities/catalog.js';
+import {productionCatalog} from './catalog.js';
 import {rasterTypes,rasterFormat,makeRequest,preparePixels,fitRect,exportPlan,makeZip,saveBatchAsset,batchFiles} from './core.js';
 const $=id=>document.getElementById(id), enc=new TextEncoder();
 const refPaths={canned_peaches:'references/canned_peaches.jpg',cornmeal:'references/cornmeal.png',hard_tack:'references/hard_tack.jpg',coffee_beans:'references/Coffee_beans.png',dried_beans:'references/dried_beans.png'};
@@ -29,7 +29,7 @@ async function installCandidate(blob,name){
  candidate=c;rawURL=URL.createObjectURL(c.image);$('raw').src=rawURL;$('raw').hidden=false;$('rawEmpty').hidden=true;renderProcessed();
 }
 $('request').addEventListener('click',guard(async()=>{if(!source)throw Error('Choose a subject reference first.');invalidate();
- let item=commodityCatalog.find(x=>x.id===$('asset').value);
+ let item=productionCatalog.find(x=>x.id===$('asset').value);
  request=makeRequest({id:item.id,name:item.name,base,role,fidelity:$('fidelity').value,direction:$('direction').value,provider:$('provider').value,model:$('model').value,source:{filename:source.name,path:source.path,sha256:source.sha256},requestId:crypto.randomUUID()});
  $('prompt').textContent=request.prompt;$('promptPanel').open=!!request.prompt;updateButtons();
  if(request.fidelity==='direct'){await installCandidate(source.image,source.name);}
@@ -111,4 +111,4 @@ $('export').addEventListener('click',guard(()=>{
  const archive=makeZip(batchFiles(batch));download(archive,'engraving-batch-'+new Date().toISOString().slice(0,10)+'.zip');say('Batch download requested. Keep it before clearing the session.');
 }));
 $('clearBatch').addEventListener('click',()=>{if(batch.size&&confirm('Clear all saved assets from this tab? Make sure you downloaded the batch first.')){batch.clear();renderBatch();say('Batch cleared.');}});
-try{[base,role]=await Promise.all(['profiles/d2d-1870s.json','profiles/commodity-inventory-v1.1.json'].map(async path=>{let r=await fetch(path);if(!r.ok)throw Error('Could not load profile');return r.json()}));for(let item of commodityCatalog){let o=document.createElement('option');o.value=item.id;o.textContent=item.name;$('asset').append(o);}$('asset').value='canned_peaches';await selectAsset();}catch(e){say(e.message);$('request').disabled=true;}
+try{[base,role]=await Promise.all(['profiles/d2d-1870s.json','profiles/commodity-inventory-v1.1.json'].map(async path=>{let r=await fetch(path);if(!r.ok)throw Error('Could not load profile');return r.json()}));for(let item of productionCatalog){let o=document.createElement('option');o.value=item.id;o.textContent=item.name;$('asset').append(o);}$('asset').value='canned_peaches';await selectAsset();}catch(e){say(e.message);$('request').disabled=true;}
