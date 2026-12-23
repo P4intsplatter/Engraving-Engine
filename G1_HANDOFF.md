@@ -34,3 +34,14 @@ The studio now records provider (ChatGPT / Gemini / Other) and optional model/de
 A separate optional alpha-island cleanup removes only small, distant disconnected components if a clear dominant subject exists. Nearby spill, shadows, diagonal connections and larger or ambiguous fragments are retained for review. Cleanup reports the number of components/pixels removed and can be disabled; it operates only when transparency exists after any exterior removal. This is not an arbitrary background segmentation model or fake-checkerboard remover. Thresholds are conservative, fixed for this initial trial; the original master stays intact. Approval is reset on changes. Profile 1.0 and prior recorded requests remain authoritative for earlier exports.
 
 17 production unit tests pass (nine legacy tests plus eight G1.1 cases); studio syntax checked. Browser smoke remains pending, so review the actual 40/80 px output with both source examples before promoting. No provider API, billing or game deployment. No catalog assets are promoted by these edits.
+
+
+## G1.2 owner workflow refinements
+
+The owner vets reference rights before using the Studio. The repeated rights-note field and approval checkbox are removed. **Save to batch** is explicit visual acceptance of the currently reviewed output; sourceRights remains null if no note was supplied, with owner-vetted workflow recorded rather than asserting a license.
+
+- Copy subject and benchmark images for pasting into a generator (secure clipboard API where supported). Copy generated images and paste directly in the candidate area via button or Ctrl/Cmd+V. Reference paste is also supported. File import/download remains available; browsers may re-encode clipboard images (the master records the exact imported bytes, not necessarily the original generator file).
+- Save multiple distinct asset IDs in one tab, with thumbnails, count and explicit replace/remove/clear. Switching assets does not modify previously saved entries. Reprocessing is not automatically accepted: save again to replace. No individual ZIP or request download necessary.
+- Download one batch ZIP: existing canonical master/derivative paths, per-asset manifest/request under metadata/<asset-id>/, and root manifest with asset index. The batch stays available to download again until cleared or the tab is refreshed/closed; an unload warning is shown for unsaved session state. No browser persistence or resume in this slice.
+- No API, billing, public upload or automatic GitHub writes. Source licensing/attribution requirements still apply outside the Studio.
+- 20 production unit tests pass. Browser testing pending if the local browser executable is unavailable.

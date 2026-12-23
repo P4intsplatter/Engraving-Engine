@@ -8,9 +8,9 @@ The primary goal is now a streamlined reference-to-engraving production workflow
 
 The [versioned D2D profiles](profiles/README.md) define one visual family: moderately bold Victorian trade-catalog engraving for inventory goods, more detailed newspaper wood engraving for larger player-facing art, and reserved fine-line portraits. The [first benchmark sheet](benchmarks/g0/benchmark-01.png) has an owner-approved commodity aesthetic. See [G0 evidence and open gates](benchmarks/g0/README.md); individual commodity and newspaper proofs are still pending.
 
-## Production Studio — G1.1
+## Production Studio — G1.2
 
-Open [Engraving Studio](engraving-studio.html) after starting the existing static HTTP server. Select a commodity, use a reference, prepare the prompt, generate manually using your chosen provider, import the candidate, review 40/80 px, and export an approved ZIP. Grayscale is preserved with no forced contrast or hard threshold. No AI connection or automatic repository writes. G1.1 adds provider/model provenance, restore/reinterpret/reimagine/direct-reference modes, optional conservative detached-alpha cleanup, and an anti-mechanical commodity profile v1.1. See [G1 handoff](G1_HANDOFF.md).
+Open [Engraving Studio](engraving-studio.html) after starting the existing static HTTP server (localhost or HTTPS). Choose a commodity and reference, copy the prompt and images into your preferred generator, then copy its result and paste into the Studio. File upload/download remains available. Review 40/80 px and click **Save to batch**; select the next commodity and repeat. Download one batch ZIP at the end with all accepted native (as imported) masters, ready-to-use PNGs, per-asset requests/manifests and a batch manifest. The queue is tab-local: download before refresh/close. A saved asset may be replaced or removed only explicitly. Owner vets sources before use; a repeated rights note is no longer required, and no rights status is inferred. G1.1 provider/model provenance, reference modes, optional conservative alpha cleanup and commodity profile 1.1 are unchanged. No AI connection or automatic repository writes. See [G1 handoff](G1_HANDOFF.md).
 
 ## Roadmap
 
