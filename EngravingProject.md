@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.4  
+**Document version:** 1.5  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -374,11 +374,23 @@ The existing procedural geometry is useful for regular solids. Complex silhouett
 
 **Scope:** Fixed-view relief, not a 3D reconstruction or automatic semantic segmentation. Runtime camera rotation of reference illustrations is intentionally unsupported. Existing schema 1 commodity recipes are preserved. All six deferred production assets retain their fallback disposition until individually approved.
 
+### M3.8 — Accelerate commodity proofing
+
+User review identified excessive per-part editing, lack of named construction management, and broken exterior edges in enclosed-region traces.
+
+- [x] Multi-select component material and surface editing; geometry edits remain single-component.
+- [x] Name and associate a reference recipe with any of the 20 commodity IDs; save and reload browser-local named recipes; export named JSON.
+- [x] Independent ink-only exterior contour trace with optional small gap closing. Preserve interior regions and draw exterior strokes last; undo and remove supported.
+- [x] Visible active drawing mode with vertex count.
+- [ ] Validate with owner-provided commodity outlines; approve each candidate before updating production defaults.
+
+The new optional recipe fields are additive; previous reference and legacy drawings remain unchanged. Local saved recipes are not automatically production assets. Export and review the recipes as part of the catalog quality gate.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
 
-**Dependency:** M3.5, M3.6 and M3.7 geometry/quality gates must pass before work begins.
+**Dependency:** M3.5, M3.6, M3.7 and M3.8 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.

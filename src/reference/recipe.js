@@ -1,3 +1,4 @@
+import {commodityCatalog} from '../templates/commodities/catalog.js';
 import {profiles} from '../core/recipe.js';
 import {simplePolygon,inside,ringsIntersect} from './geometry.js';
 export const referenceMaterials=Object.freeze(['wood','iron','cloth','stone','leather','skin','gold','paper']);
@@ -21,7 +22,7 @@ export function defaultReferenceRecipe(components=[]){
  return {schemaVersion:2,template:'reference',templateVersion:1,seed:18472,style:'copperplate',overrides:{},components};
 }
 export function validateReferenceRecipe(r){
- object(r,['schemaVersion','template','templateVersion','seed','style','overrides','components'],'reference recipe');
+ object(r,['schemaVersion','template','templateVersion','seed','style','overrides','components','title','commodityId','contours'],'reference recipe');
  if(r.schemaVersion!==2||r.template!=='reference'||r.templateVersion!==1)throw Error('Unsupported reference recipe version.');
  if(!Number.isInteger(r.seed)||r.seed<0||r.seed>4294967295)throw Error('Invalid seed.');
  if(typeof r.style!=='string'||!Object.hasOwn(profiles,r.style))throw Error('Unknown style.');
@@ -44,6 +45,20 @@ export function validateReferenceRecipe(r){
   vertexCount+=points.length+holes.reduce((n,h)=>n+h.length,0);
   return {id:c.id,name:c.name.trim(),points,holes,material:c.material,surface:c.surface,depth:num(c.depth,0,1,'depth'),angle:num(c.angle,-180,180,'angle')};
  });
+ const extra={};
+ if(Object.hasOwn(r,'title')){
+  if(typeof r.title!=='string'||!r.title.trim()||r.title.length>80||/[\x00-\x1f]/.test(r.title))throw Error('Construction title must contain 1–80 printable characters.');
+  extra.title=r.title.trim();
+ }
+ if(Object.hasOwn(r,'commodityId')){
+  if(!commodityCatalog.some(c=>c.id===r.commodityId))throw Error('Unknown commodity ID.');
+  extra.commodityId=r.commodityId;
+ }
+ if(Object.hasOwn(r,'contours')){
+  if(!Array.isArray(r.contours)||r.contours.length>24)throw Error('At most 24 external contours allowed.');
+  extra.contours=r.contours.map(ring);
+  vertexCount+=extra.contours.reduce((n,p)=>n+p.length,0);
+ }
  if(vertexCount>2048)throw Error('At most 2048 total vertices allowed.');
- return {schemaVersion:2,template:'reference',templateVersion:1,seed:r.seed,style:r.style,overrides,components};
+ return {schemaVersion:2,template:'reference',templateVersion:1,seed:r.seed,style:r.style,overrides,components,...extra};
 }

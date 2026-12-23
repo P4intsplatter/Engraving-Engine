@@ -61,14 +61,33 @@ function simplify(ps,tol){
  let k=1,max=0;for(let i=1;i<ps.length;i++){const d=Math.hypot(ps[i][0]-ps[0][0],ps[i][1]-ps[0][1]);if(d>max){max=d;k=i;}}
  return [...simplifyOpen(ps.slice(0,k+1),tol).slice(0,-1),...simplifyOpen([...ps.slice(k),ps[0]],tol).slice(0,-1)];
 }
-export function traceRaster(rgba,w,h,{threshold=145,tolerance=1.2,mode='silhouette',minArea=24}={}){
+export function traceRaster(rgba,w,h,{threshold=145,tolerance=1.2,mode='silhouette',minArea=24,gapClose=0}={}){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<8||h<8||w>256||h>256||rgba.length!==w*h*4)throw Error('Trace raster must be 8–256 px.');
- if(!['silhouette','regions'].includes(mode)||!Number.isFinite(threshold)||threshold<0||threshold>255||!Number.isFinite(tolerance)||tolerance<.25||tolerance>8||!Number.isFinite(minArea)||minArea<4)throw Error('Invalid trace settings.');
+ if(!['silhouette','regions'].includes(mode)||!Number.isFinite(threshold)||threshold<0||threshold>255||!Number.isFinite(tolerance)||tolerance<.25||tolerance>8||!Number.isFinite(minArea)||minArea<4||!Number.isInteger(gapClose)||gapClose<0||gapClose>3)throw Error('Invalid trace settings.');
  const bright=new Uint8Array(w*h),border=[];
  for(let i=0;i<bright.length;i++){
   const k=i*4,alpha=rgba[k+3]/255,lum=(.2126*rgba[k]+.7152*rgba[k+1]+.0722*rgba[k+2])*alpha+255*(1-alpha);
   bright[i]=lum>=threshold?1:0;
   const x=i%w,y=Math.floor(i/w);if(!x||!y||x===w-1||y===h-1)border.push(i);
+ }
+ // Optional binary closing bridges small breaks in a dark outline before flooding.
+ // Keep default tracing unchanged; use only for external-contour extraction.
+ if(gapClose){
+  const dilation=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let dark=false;
+   for(let dy=-gapClose;dy<=gapClose&&!dark;dy++)for(let dx=-gapClose;dx<=gapClose;dx++){
+    if(x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h&&!bright[(y+dy)*w+x+dx]){dark=true;break;}
+   }
+   dilation[y*w+x]=dark?1:0;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let dark=true;
+   for(let dy=-gapClose;dy<=gapClose&&dark;dy++)for(let dx=-gapClose;dx<=gapClose;dx++){
+    if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h||!dilation[(y+dy)*w+x+dx]){dark=false;break;}
+   }
+   bright[y*w+x]=dark?0:1;
+  }
  }
  const outside=flood(bright,w,h,border),mask=new Uint8Array(w*h);
  for(let i=0;i<mask.length;i++)mask[i]=mode==='silhouette'?!outside[i]:bright[i]&&!outside[i];

@@ -43,5 +43,7 @@ export function generateReferenceCommands(recipe,options={}){
   });
   d.stroke(p,style.ink,style.weight*1.35);
  }
+ // Independent exterior strokes are drawn last, never filled or hatched.
+ for(const points of r.contours??[])d.stroke(componentPath({points,holes:[]}),style.ink,o.view==='wireframe'?1:style.weight*1.6);
  return {commands:d.commands,markCount:d.markCount,recipe:r,options:o,style};
 }

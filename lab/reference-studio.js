@@ -1,4 +1,4 @@
-import {EngravingEngine,defaultReferenceRecipe,referenceComponent,profiles} from '../src/engine.js';
+import {EngravingEngine,defaultReferenceRecipe,referenceComponent,profiles,commodityCatalog} from '../src/engine.js';
 import {referenceMaterials,validateReferenceRecipe} from '../src/reference/recipe.js';
 import {toolsReference,goldReference} from '../src/reference/presets.js';
 import {componentPath} from '../src/reference/geometry.js';
@@ -6,11 +6,16 @@ import {traceRaster} from '../src/reference/trace.js';
 const $=id=>document.getElementById(id),engine=new EngravingEngine(),canvas=$('editor'),ctx=canvas.getContext('2d');
 const raster=document.createElement('canvas');raster.width=raster.height=256;
 let reference=null,recipe=validateReferenceRecipe(toolsReference()),selected=recipe.components[0]?.id??null,ringIndex=-1,vertex=-1,draft=null,drag=null,history=[],sequence=1,result=null,frame=0;
+let batch=new Set(selected?[selected]:[]);
+const storageKey='engraving-reference-constructions-v1';
 const clone=x=>JSON.parse(JSON.stringify(x)),current=()=>recipe.components.find(c=>c.id===selected),ring=()=>{const c=current();return c?(ringIndex<0?c.points:c.holes[ringIndex]):null;};
 function status(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);}
 function remember(old=recipe){history.push(clone(old));if(history.length>24)history.shift();}
-function apply(next,message='',select=selected,record=true){
- try{const v=validateReferenceRecipe(next);if(record)remember();recipe=v;selected=v.components.some(c=>c.id===select)?select:v.components.at(-1)?.id??null;ringIndex=-1;vertex=-1;draft=null;sync();draw();status(message);}
+function apply(next,message='',select=selected,record=true,reset=false){
+ try{const v=validateReferenceRecipe(next);if(record)remember();recipe=v;selected=v.components.some(c=>c.id===select)?select:v.components.at(-1)?.id??null;
+  batch=reset?new Set():new Set([...batch].filter(id=>v.components.some(c=>c.id===id)));
+  if(selected&&!batch.has(selected)){batch=new Set([selected]);}
+  ringIndex=-1;vertex=-1;draft=null;sync();draw();status(message);}
  catch(e){status(e.message,true);}
 }
 function mutate(fn,message=''){const next=clone(recipe);try{fn(next);apply(next,message);}catch(e){status(e.message,true);}}
@@ -19,11 +24,14 @@ function drawEditor(){
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,256,256);ctx.fillStyle='#f5efdf';ctx.fillRect(0,0,256,256);
  if(reference){ctx.globalAlpha=Number($('opacity').value)/100;ctx.drawImage(reference,0,0,256,256);ctx.globalAlpha=1;}
  for(const c of recipe.components){
-  const active=c.id===selected,p=new Path2D(componentPath(c));
+  const active=batch.has(c.id),p=new Path2D(componentPath(c));
   ctx.fillStyle=active?'rgba(66,111,131,.18)':'rgba(74,83,58,.08)';ctx.fill(p);
   ctx.strokeStyle=active?'#356c82':'#777763';ctx.lineWidth=active?1.35:.75;ctx.stroke(p);
  }
- const ps=ring();
+ for(const points of recipe.contours??[]){
+  ctx.strokeStyle='#a16d38';ctx.lineWidth=1.5;ctx.setLineDash([4,2]);ctx.stroke(new Path2D(componentPath({points,holes:[]})));ctx.setLineDash([]);
+ }
+ const ps=batch.size===1?ring():null;
  if(ps)for(let i=0;i<ps.length;i++){const [x,y]=ps[i];ctx.fillStyle=i===vertex?'#bd674b':'#fffaf0';ctx.strokeStyle='#356c82';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();ctx.stroke();}
  if(draft?.points.length){
   ctx.beginPath();draft.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle='#b75c3f';ctx.lineWidth=1.4;ctx.stroke();
@@ -42,29 +50,47 @@ function draw(){
 function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}
 function sync(){
  $('component-list').replaceChildren(...recipe.components.map(c=>{
-  const b=document.createElement('button'),s=document.createElement('span'),m=document.createElement('small');s.textContent=c.name;m.textContent=c.material;b.append(s,m);b.setAttribute('aria-pressed',String(c.id===selected));b.dataset.component=c.id;
-  b.addEventListener('click',()=>{selected=c.id;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();});return b;
+  const row=document.createElement('div'),check=document.createElement('input'),b=document.createElement('button'),s=document.createElement('span'),m=document.createElement('small');
+  row.className='component-row';check.type='checkbox';check.checked=batch.has(c.id);check.setAttribute('aria-label','Select '+c.name);check.dataset.selectComponent=c.id;
+  check.addEventListener('change',()=>{
+   if(check.checked){batch.add(c.id);selected=c.id;}else{batch.delete(c.id);if(selected===c.id)selected=[...batch].at(-1)??null;}
+   ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();
+  });
+  s.textContent=c.name;m.textContent=c.material;b.append(s,m);b.setAttribute('aria-pressed',String(batch.has(c.id)));b.classList.toggle('primary',c.id===selected);b.dataset.component=c.id;
+  b.addEventListener('click',()=>{selected=c.id;batch=new Set([c.id]);ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();});
+  row.append(check,b);return row;
  }));
  $('component-count').textContent=recipe.components.length+' / 32';
- const c=current(),idx=recipe.components.indexOf(c);
- for(const id of ['component-name','material','surface','depth','angle','ring','apply-points','points','draw-hole','delete-component'])$(id).disabled=!c;
- $('move-down').disabled=idx<=0;$('move-up').disabled=idx<0||idx===recipe.components.length-1;
+ $('selected-count').textContent=batch.size+' selected';
+ $('select-all').disabled=!recipe.components.length||batch.size===recipe.components.length;
+ $('clear-selection').disabled=!batch.size;
+ const c=current(),idx=recipe.components.indexOf(c),single=!!c&&batch.size===1,parts=recipe.components.filter(c=>batch.has(c.id));
+ $('batch-help').textContent=batch.size>1?'Material and surface changes apply to all '+batch.size+' selected components. Select one to edit its geometry.':'Check multiple components to change their material or surface together.';
+ for(const id of ['component-name','depth','angle','ring','apply-points','points','draw-hole','delete-component'])$(id).disabled=!single;
+ for(const id of ['material','surface'])$(id).disabled=!parts.length;
+ $('move-down').disabled=!single||idx<=0;$('move-up').disabled=!single||idx===recipe.components.length-1;
  $('ring').replaceChildren();
- if(c){
-  $('component-name').value=c.name;$('material').value=c.material;$('surface').value=c.surface;$('depth').value=c.depth;$('angle').value=c.angle;
+ if(single){
+  $('component-name').value=c.name;$('depth').value=c.depth;$('angle').value=c.angle;
   $('depth').disabled=c.surface==='flat';$('depth-value').value=c.depth.toFixed(2);$('angle-value').value=c.angle+'°';
   for(let i=-1;i<c.holes.length;i++){const opt=document.createElement('option');opt.value=i;opt.textContent=i<0?'Outer outline':'Cutout '+(i+1);$('ring').append(opt);}
   $('ring').value=ringIndex;$('points').value=JSON.stringify(ring());
- }else{$('component-name').value='';$('points').value='';}
- $('delete-hole').disabled=!c||ringIndex<0;$('insert-vertex').disabled=!c||vertex<0||ring()?.length>=128;$('delete-vertex').disabled=!c||vertex<0||ring()?.length<=3;
+ }else{$('component-name').value='';$('points').value='';$('depth-value').value='—';$('angle-value').value='—';}
+ for(const key of ['material','surface'])$(key).value=parts.length&&parts.every(p=>p[key]===parts[0][key])?parts[0][key]:'';
+ $('delete-hole').disabled=!single||ringIndex<0;$('insert-vertex').disabled=!single||vertex<0||ring()?.length>=128;$('delete-vertex').disabled=!single||vertex<0||ring()?.length<=3;
  $('finish').disabled=!draft||draft.points.length<3;$('cancel').disabled=!draft;$('undo-point').disabled=!draft?.points.length;$('undo').disabled=!history.length;
- $('draw-component').disabled=!!draft||recipe.components.length>=32;$('draw-hole').disabled=!!draft||!c||c.holes.length>=8;
- $('editor-help').textContent=draft?'Click to add outline vertices. Finish closes the path.':'Select a component, then drag a vertex or edit its coordinate list.';
- $('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;
+ $('draw-component').disabled=!!draft||recipe.components.length>=32;$('draw-hole').disabled=!!draft||!single||c.holes.length>=8;
+ $('draw-component').classList.toggle('drawing-active',draft?.kind==='component');$('draw-hole').classList.toggle('drawing-active',draft?.kind==='hole');
+ $('editor-help').classList.toggle('drawing-active',!!draft);
+ $('editor-help').textContent=draft?(draft.kind==='hole'?'Drawing cutout':'Drawing component')+' · '+draft.points.length+' vertices. Click the canvas; Finish after 3 or more.':'Select a component, then drag a vertex or edit its coordinate list.';
+ $('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;$('trace-contour').disabled=!reference;$('clear-contour').disabled=!(recipe.contours?.length);
+ $('contour-info').textContent=(recipe.contours?.length??0)+' exterior paths · ink only, drawn above the interior components.';
+ $('commodity-id').value=recipe.commodityId??'';$('construction-title').value=recipe.title??'';
  $('style').value=recipe.style;
  for(const [id,,fallback] of controls){const v=recipe.overrides[id]??profiles[recipe.style][id]??fallback;$(id).value=v;$(id+'-value').value=id.startsWith('light')?v+'°':Number(v).toFixed(2);}
 }
 const controls=[['lightAngle','Light azimuth',-135,-180,180,5],['lightElevation','Light elevation',48,15,75,3],['density','Line density',1.15,.4,2,.05],['weight','Line weight',.85,.4,2,.05],['contrast','Contrast',1.1,.65,1.6,.05]];
+$('material').append(new Option('Mixed — choose a material',''));$('material').options[0].disabled=true;
 for(const m of referenceMaterials){const opt=document.createElement('option');opt.value=m;opt.textContent=m[0].toUpperCase()+m.slice(1);$('material').append(opt);}
 for(const [id,label,fallback,min,max,step] of controls){
  const l=document.createElement('label'),o=document.createElement('output'),inp=document.createElement('input');l.textContent=label;o.id=id+'-value';inp.type='range';Object.assign(inp,{id,min,max,step,value:fallback});l.append(o,inp);$('lighting').append(l);
@@ -75,12 +101,12 @@ function position(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.
 canvas.addEventListener('pointerdown',e=>{
  const p=position(e);
  if(draft){if(draft.points.length<128){draft.points.push(p);sync();drawEditor();}return;}
- const ps=ring();if(!ps)return;
- const i=ps.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<5);
+ const ps=batch.size===1?ring():null;
+ const i=ps?ps.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<5):-1;
  if(i>=0){vertex=i;drag={old:clone(recipe),pointer:e.pointerId};canvas.setPointerCapture(e.pointerId);sync();drawEditor();}
  else{
   const hit=[...recipe.components].reverse().find(c=>ctx.isPointInPath(new Path2D(componentPath(c)),p[0]*2,p[1]*2));
-  if(hit){selected=hit.id;ringIndex=-1;vertex=-1;sync();drawEditor();}
+  if(hit){selected=hit.id;batch=new Set([hit.id]);ringIndex=-1;vertex=-1;sync();drawEditor();}
  }
 });
 canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pointer){ring()[vertex]=position(e);drawEditor();}});
@@ -107,8 +133,14 @@ $('apply-points').onclick=()=>{try{const p=JSON.parse($('points').value),j=ringI
 $('delete-hole').onclick=()=>{if(ringIndex>=0){const j=ringIndex;mutate(r=>r.components.find(c=>c.id===selected).holes.splice(j,1),'Cutout removed.');}};
 $('delete-component').onclick=()=>mutate(r=>{r.components=r.components.filter(c=>c.id!==selected);},'Component removed.');
 for(const [id,shift] of [['move-down',-1],['move-up',1]])$(id).onclick=()=>mutate(r=>{const i=r.components.findIndex(c=>c.id===selected),j=i+shift;if(j>=0&&j<r.components.length)[r.components[i],r.components[j]]=[r.components[j],r.components[i]];},'Layer order updated.');
-for(const [id,key,numeric] of [['component-name','name',false],['material','material',false],['surface','surface',false],['depth','depth',true],['angle','angle',true]])$(id).onchange=()=>mutate(r=>{r.components.find(c=>c.id===selected)[key]=numeric?Number($(id).value):$(id).value;});
-$('load-preset').onclick=()=>apply($('preset').value==='tools'?toolsReference():$('preset').value==='gold'?goldReference():defaultReferenceRecipe(),'Construction loaded.',null);
+for(const [id,key,numeric] of [['component-name','name',false],['depth','depth',true],['angle','angle',true]])$(id).onchange=()=>mutate(r=>{r.components.find(c=>c.id===selected)[key]=numeric?Number($(id).value):$(id).value;});
+for(const key of ['material','surface'])$(key).onchange=()=>{
+ const value=$(key).value;if(!value)return;
+ mutate(r=>{for(const c of r.components)if(batch.has(c.id))c[key]=value;},key+' set on '+batch.size+' component(s).');
+};
+$('select-all').onclick=()=>{batch=new Set(recipe.components.map(c=>c.id));selected=selected??recipe.components[0]?.id??null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
+$('clear-selection').onclick=()=>{batch.clear();selected=null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
+$('load-preset').onclick=()=>apply($('preset').value==='tools'?toolsReference():$('preset').value==='gold'?goldReference():defaultReferenceRecipe(),'Construction loaded.',null,true,true);
 $('opacity').oninput=()=>{$('opacity-value').value=$('opacity').value+'%';drawEditor();};
 $('style').onchange=()=>mutate(r=>{r.style=$('style').value;});
 for(const id of ['resolution','view','background'])$(id).onchange=draw;
@@ -146,14 +178,60 @@ function trace(mode){
   const data=raster.getContext('2d').getImageData(0,0,256,256).data,ps=traceRaster(data,256,256,{threshold:Number($('threshold').value),tolerance:Number($('simplify').value),mode});
   if(!ps.length)throw Error('No closed regions found. Adjust the threshold or trace manually.');
   const next=clone(recipe);next.components=ps.map((p,i)=>referenceComponent('trace-'+(i+1),'Traced region '+(i+1),p,{material:'iron'}));
-  apply(next,ps.length+' editable regions traced.',next.components[0].id);
+  apply(next,ps.length+' editable regions traced.',next.components[0].id,true,true);
  }catch(e){status(e.message,true);}
 }
 $('trace-silhouette').onclick=()=>trace('silhouette');$('trace-regions').onclick=()=>trace('regions');
+$('trace-contour').onclick=()=>{
+ if(!reference)return;
+ try{
+  const data=raster.getContext('2d').getImageData(0,0,256,256).data;
+  const contours=traceRaster(data,256,256,{threshold:Number($('threshold').value),tolerance:Number($('simplify').value),mode:'silhouette',gapClose:Number($('contour-gap').value)});
+  if(!contours.length)throw Error('No outer outline found. Adjust threshold or gap closing.');
+  mutate(r=>{r.contours=contours;},contours.length+' exterior outline(s) added; interior preserved.');
+ }catch(e){status(e.message,true);}
+};
+$('clear-contour').onclick=()=>mutate(r=>{delete r.contours;},'Exterior outlines removed.');
+for(const item of commodityCatalog)$('commodity-id').append(new Option(item.name,item.id));
+$('commodity-id').onchange=()=>{
+ const id=$('commodity-id').value;
+ mutate(r=>{if(id){r.commodityId=id;if(!r.title)r.title=commodityCatalog.find(c=>c.id===id).name;}else delete r.commodityId;},'Commodity association updated.');
+};
+$('construction-title').onchange=()=>{const title=$('construction-title').value.trim();mutate(r=>{if(title)r.title=title;else delete r.title;},'Construction name updated.');};
+function savedRecipes(){
+ const raw=JSON.parse(localStorage.getItem(storageKey)??'[]');
+ if(!Array.isArray(raw))throw Error('Saved constructions are invalid. Export your current recipe before clearing storage.');
+ return raw.map(validateReferenceRecipe);
+}
+const saveKey=r=>JSON.stringify([r.commodityId??'',r.title??'']);
+function refreshSaved(key=''){
+ try{
+  const saved=savedRecipes();$('saved-construction').replaceChildren(new Option(saved.length?'Choose saved construction':'None saved',''));
+  for(const r of saved)$('saved-construction').append(new Option(r.title+' · '+(commodityCatalog.find(c=>c.id===r.commodityId)?.name??'Custom'),saveKey(r)));
+  $('saved-construction').value=key;
+ }catch(e){status(e.message,true);}
+ const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;
+}
+$('saved-construction').onchange=()=>{const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;};
+$('save-construction').onclick=()=>{
+ try{
+  const r=validateReferenceRecipe(recipe);if(!r.title)throw Error('Enter a construction name before saving.');
+  const saved=savedRecipes(),key=saveKey(r),i=saved.findIndex(x=>saveKey(x)===key);
+  if(i>=0)saved[i]=r;else{if(saved.length>=100)throw Error('At most 100 named constructions. Export and remove an old recipe first.');saved.push(r);}
+  localStorage.setItem(storageKey,JSON.stringify(saved));refreshSaved(key);status('Saved in this browser: '+r.title+'. Export JSON to back it up.');
+ }catch(e){status(e.message,true);}
+};
+$('load-saved').onclick=()=>{try{const r=savedRecipes().find(r=>saveKey(r)===$('saved-construction').value);if(r)apply(r,'Saved construction loaded.',null,true,true);}catch(e){status(e.message,true);}};
+$('delete-saved').onclick=()=>{try{const key=$('saved-construction').value;if(!key)return;localStorage.setItem(storageKey,JSON.stringify(savedRecipes().filter(r=>saveKey(r)!==key)));refreshSaved();status('Saved copy removed. Current construction unchanged.');}catch(e){status(e.message,true);}};
+$('new-construction').onclick=()=>{const r=defaultReferenceRecipe();if(recipe.commodityId)r.commodityId=recipe.commodityId;apply(r,'Blank construction started. Undo restores the previous recipe.',null,true,true);};
+function filename(ext){
+ const slug=(recipe.title??recipe.commodityId??'reference-engraving').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'reference-engraving';
+ return slug+'.'+ext;
+}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('export-png').onclick=()=>result?.canvas.toBlob(b=>{if(b)download(b,'reference-engraving.png');});
-$('export-recipe').onclick=()=>download(new Blob([JSON.stringify(validateReferenceRecipe(recipe))],{type:'application/json'}),'reference-engraving.json');
-$('apply-recipe').onclick=()=>{try{apply(JSON.parse($('recipe').value),'Recipe loaded.',null);}catch(e){status(e.message,true);}};
-$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');apply(JSON.parse(await f.text()),'Recipe loaded.',null);}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
+$('export-png').onclick=()=>result?.canvas.toBlob(b=>{if(b)download(b,filename('png'));});
+$('export-recipe').onclick=()=>download(new Blob([JSON.stringify(validateReferenceRecipe(recipe))],{type:'application/json'}),filename('json'));
+$('apply-recipe').onclick=()=>{try{apply(JSON.parse($('recipe').value),'Recipe loaded.',null,true,true);}catch(e){status(e.message,true);}};
+$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');apply(JSON.parse(await f.text()),'Recipe loaded.',null,true,true);}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
 $('copy-recipe').onclick=async()=>{try{await navigator.clipboard.writeText($('recipe').value);status('Recipe copied.');}catch{$('recipe').select();status('Select and copy the recipe manually.');}};
-sync();draw();
+refreshSaved();sync();draw();

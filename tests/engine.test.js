@@ -284,3 +284,32 @@ test('reference trace separates closed regions, fills silhouettes, and ignores t
  for(const p of [...silhouettes,...regions])assert.doesNotThrow(()=>validateReferenceRecipe(defaultReferenceRecipe([referenceComponent('a','Trace',p)])));
  assert.deepEqual(traceRaster(new Uint8ClampedArray(w*h*4),w,h),[]);
 });
+
+test('named commodity metadata survives roundtrip without altering drawing commands',()=>{
+ const r=toolsReference(),named={...r,title:'Salt Pork — slab',commodityId:'salt_pork'};
+ assert.deepEqual(e.validateRecipe(JSON.parse(JSON.stringify(named))).title,named.title);
+ assert.deepEqual(e.generateCommands(named).commands,e.generateCommands(r).commands);
+ assert.throws(()=>e.validateRecipe({...named,commodityId:'unknown'}));
+ assert.throws(()=>e.validateRecipe({...named,title:' '}));
+});
+test('outer contour is an independent final stroke, never a fill or hatch',()=>{
+ const r=defaultReferenceRecipe([referenceComponent('a','Interior',[[50,50],[140,50],[140,140],[50,140]])]);
+ const plain=e.generateCommands(r),outlined=e.generateCommands({...r,contours:[boxPoints]});
+ assert.deepEqual(outlined.commands.slice(0,-1),plain.commands);
+ assert.equal(outlined.commands.at(-1).op,'stroke');
+ assert.match(outlined.commands.at(-1).path,/ Z$/);
+ assert.deepEqual(e.generateCommands({...r,components:[],contours:[boxPoints]}).commands.map(c=>c.op),['stroke']);
+ assert.deepEqual(e.generateCommands({...r,contours:[boxPoints],overrides:{lightElevation:75}}).commands.at(-1),outlined.commands.at(-1));
+ assert.throws(()=>e.validateRecipe({...r,contours:[[[10,10],[20,20],[10,20],[20,10]]]}));
+});
+test('gap closing restores one exterior contour around a broken outline',()=>{
+ const w=64,h=64,rgba=new Uint8ClampedArray(w*h*4);
+ for(let y=10;y<=52;y++)for(let x=10;x<=52;x++){
+  if((x<=11||x>=51||y<=11||y>=51)&&!(x>=30&&x<=31&&y<=11))rgba[4*(y*w+x)+3]=255;
+ }
+ const open=traceRaster(rgba,w,h,{gapClose:0}),closed=traceRaster(rgba,w,h,{gapClose:1});
+ assert.equal(closed.length,1);
+ assert.ok(Math.abs(area(closed[0]))>25000);
+ assert.ok(!open.length||Math.abs(area(open[0]))<Math.abs(area(closed[0]))*.5);
+ assert.throws(()=>traceRaster(rgba,w,h,{gapClose:4}));
+});

@@ -168,6 +168,23 @@ with sync_playwright() as p:
     recipe = lambda: json.loads(page.locator("#recipe").input_value())
     assert len(recipe()["components"]) == 7
     assert recipe()["schemaVersion"] == 2
+    page.locator("#select-all").click()
+    assert page.locator("#selected-count").inner_text() == "7 selected"
+    assert page.locator("#component-name").is_disabled()
+    assert page.locator("#material").input_value() == ""
+    page.locator("#material").select_option("stone")
+    page.locator("#surface").select_option("convex")
+    assert all(c["material"] == "stone" and c["surface"] == "convex" for c in recipe()["components"])
+    assert page.locator("#selected-count").inner_text() == "7 selected"
+    page.locator("#undo").click()
+    assert len({c["surface"] for c in recipe()["components"]}) > 1
+    page.locator("#clear-selection").click()
+    assert page.locator("#selected-count").inner_text() == "0 selected"
+    page.locator("[data-select-component]").nth(0).check()
+    page.locator("[data-select-component]").nth(2).check()
+    assert page.locator("#selected-count").inner_text() == "2 selected"
+    page.locator("#material").select_option("cloth")
+    assert [i for i,c in enumerate(recipe()["components"]) if c["material"] == "cloth"] == [0,2]
     for control,ext in [("#export-png",".png"),("#export-recipe",".json")]:
         with page.expect_download() as info:
             page.locator(control).click()
@@ -189,7 +206,29 @@ with sync_playwright() as p:
     page.locator("#surface").select_option("concave")
     assert recipe()["components"][0]["material"] == "wood"
     assert recipe()["components"][0]["surface"] == "concave"
+    original_components=recipe()["components"]
+    page.locator("#trace-contour").click()
+    assert recipe()["components"] == original_components and len(recipe()["contours"]) == 1
+    page.locator("#commodity-id").select_option("salt_pork")
+    assert recipe()["commodityId"] == "salt_pork"
+    page.locator("#construction-title").fill("Salt Pork slab")
+    page.locator("#save-construction").click()
+    saved=recipe()
+    assert saved["title"] == "Salt Pork slab"
+    with page.expect_download() as info:
+        page.locator("#export-recipe").click()
+    assert info.value.suggested_filename == "salt-pork-slab.json"
+    page.reload()
+    page.locator("#result canvas").wait_for()
+    page.locator("#saved-construction").select_option(label="Salt Pork slab · Salt Pork")
+    page.locator("#load-saved").click()
+    assert recipe() == saved
+    page.locator("#clear-contour").click()
+    assert "contours" not in recipe()
+    page.locator("#undo").click()
+    assert recipe() == saved
     page.locator("#draw-hole").click()
+    assert "0 vertices" in page.locator("#editor-help").inner_text()
     editor = page.locator("#editor")
     for x,y in [(100,100),(140,100),(140,140),(100,140)]:
         b=editor.bounding_box()

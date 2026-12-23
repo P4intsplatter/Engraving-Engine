@@ -1,5 +1,5 @@
-# Engraving Engine — Sprint 3.7: reference-assisted authoring
-Version 0.3.7-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Sprint 3.8: commodity proofing workflow
+Version 0.3.8-alpha.1 · Standalone Dust to Dollars subsystem.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -21,6 +21,15 @@ const {canvas} = new EngravingEngine().render(recipe, {width:80, background:'tra
 ```
 
 Automatic tracing works best on clean, closed line art; crossing parts, holes and material regions may need manual corrections. Reference relief is fixed-view, not a rotatable 3D mesh. The six deferred commodity defaults remain unchanged pending visual approval.
+
+
+
+### Faster commodity proofing (Sprint 3.8)
+1. For an existing construction, choose its commodity in the **Commodity** list (e.g. Salt Pork) and enter a **Construction name**. For a fresh recipe use **New blank**. Save named recipes locally in this browser, and export JSON to keep a portable copy. Saving the same name and commodity updates that local saved copy; it does not change the production catalog.
+2. Check individual components or use **Select all**. Material and surface changes apply to every checked component as one undoable edit. Click a component name to return to single-component geometry editing.
+3. After tracing enclosed regions, click **Trace pure outer outline** to add a continuous, unshaded exterior stroke above the existing regions. The optional 0–3 px gap closing helps bridge small breaks in the reference. Removing/retracing the exterior does not replace interior components. This does not automatically reconstruct missing internal boundaries.
+
+Schema 2 accepts optional `title`, `commodityId`, and `contours` fields. Old reference recipes remain valid and render unchanged; new fields require this newer engine. Browser-local saves store only JSON, and are not synced across devices or pushed to GitHub automatically.
 
 ## Source
 - `src/reference/`: polygon validation, local raster tracing, material-aware shallow relief engraving and authored presets.
