@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profileId": "fine-line-portrait",
+  "profileVersion": "1.0",
+  "parent": {
+    "profileId": "d2d-1870s",
+    "profileVersion": "1.0"
+  },
+  "status": "reserved direction; visual proof pending",
+  "name": "Fine-line engraved character portrait",
+  "intendedUses": [
+    "poker character portraits",
+    "selected NPC portraits"
+  ],
+  "styleClauses": [
+    "Draw a historically plausible character portrait with refined, thin contour-following engraving lines, controlled stipple and layered hatch marks for facial planes, hair and clothing.",
+    "Maintain a recognizable individual identity, age, expression, facial anatomy and period attire. Use restrained detail and clear facial highlights; do not over-outline facial features."
+  ],
+  "excludeClauses": [
+    "No smooth digital grayscale, generic glamour photography, caricature distortion, invented identity details that override the brief, modern clothing or heavy scenic background."
+  ],
+  "framing": {
+    "composition": "head-and-shoulders or role-specific framing",
+    "aspectRatio": "match portrait slot",
+    "background": "light neutral or transparent as requested"
+  },
+  "outputs": {
+    "master": "native resolution; preserve original",
+    "production": "derive from actual portrait slot; verify legibility at display size"
+  },
+  "styleReferenceIds": [],
+  "reviewCriteria": [
+    "Face and identity legible at actual display size",
+    "Refined fine-line treatment visually related to shared ink style",
+    "Period-plausible clothing",
+    "Owner approval before production"
+  ]
+}

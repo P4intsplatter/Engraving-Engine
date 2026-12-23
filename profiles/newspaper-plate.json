@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "profileId": "newspaper-plate",
+  "profileVersion": "1.0",
+  "parent": {
+    "profileId": "d2d-1870s",
+    "profileVersion": "1.0"
+  },
+  "status": "owner-approved direction; larger-format benchmark pending",
+  "name": "Illustrated newspaper wood engraving",
+  "intendedUses": [
+    "town views",
+    "landscapes",
+    "events",
+    "livestock scenes",
+    "wagons",
+    "buildings",
+    "narrative plates",
+    "primary larger player-facing artwork"
+  ],
+  "styleClauses": [
+    "Create an editorial wood engraving in the visual tradition of American illustrated newspapers of the 1870s. More detailed and compositionally rich than the inventory treatment, but visibly the same artistic family.",
+    "Use confident contours and varied tapered engraved strokes, finer intermediate hatching, crosshatching in deeper shadows, and purposeful solid blacks and lit paper.",
+    "Build coherent depth, perspective and atmosphere with mark direction, density, foreground emphasis and selective distant simplification. Use credible anatomy and structure.",
+    "Show an intentional scene with setting, incidental historically plausible details and a clear focal subject; use richer linework where the larger display size supports it.",
+    "Prioritize strong narrative readability over polished academic or agricultural-plate illustration. Avoid excessive isolated catalog framing unless requested."
+  ],
+  "excludeClauses": [
+    "No separate agricultural aesthetic, overly polished botanical or livestock plate treatment, decorative frame or artificial aged-paper texture.",
+    "No modern objects, impossible construction, gratuitous text or generic repeated backgrounds."
+  ],
+  "framing": {
+    "composition": "scene or editorial vignette; intentional focal point and meaningful context",
+    "aspectRatio": "match scene and UI slot; landscape default for scene",
+    "background": "clean paper-negative-space or contextual scene, not forced transparency",
+    "padding": "safe scene margins"
+  },
+  "outputs": {
+    "master": "native resolution; preserve original",
+    "production": "derive sizes from target UI slot; do not force inventory 80px square",
+    "reviewSizesPx": [
+      256,
+      512
+    ],
+    "reviewAtActualHostSize": true
+  },
+  "styleReferenceIds": [],
+  "reviewCriteria": [
+    "Recognizable focal subject and scene hierarchy",
+    "Plausible period detail and spatial structure",
+    "Detail is richer than commodity art without losing contrast",
+    "Coherence with shared D2D ink language",
+    "No baked-in paper discoloration"
+  ],
+  "notes": "No newspaper plate has yet been reviewed at its intended large display size. G0 cattle vignette is evidence of shared linework, not a validated large narrative plate."
+}

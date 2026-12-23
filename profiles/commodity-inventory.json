@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "profileId": "commodity-inventory",
+  "profileVersion": "1.0",
+  "parent": {
+    "profileId": "d2d-1870s",
+    "profileVersion": "1.0"
+  },
+  "status": "owner-approved aesthetic; individual assets not approved",
+  "name": "Victorian trade-catalog commodity engraving",
+  "intendedUses": [
+    "inventory",
+    "market",
+    "equipment",
+    "small isolated commodity illustrations"
+  ],
+  "styleClauses": [
+    "Use the approved G0 commodity benchmark as a visual guide: clean isolated merchandise rendered in crisp, moderately bold, slightly rough Victorian trade-catalog ink.",
+    "Clear silhouette first; tapered and varied contours, economical highlights, sparse midtone strokes and controlled heavier shadows. Use denser texture only where it explains the subject.",
+    "Allow modest period label motifs, recognizable materials and minimal ground shadow; suppress small ornament and text that become noise at 40 pixels.",
+    "Use distinct compositions and signature details for similar goods (e.g. a meal sack versus a tied coffee sack with visible beans or a scoop). Do not fabricate features contrary to the brief."
+  ],
+  "excludeClauses": [
+    "No scenic background, ornate frame, faux paper texture, over-dense crosshatching, unreadable tiny lettering or excessive detached spill."
+  ],
+  "framing": {
+    "composition": "single commodity or compact group",
+    "aspectRatio": "1:1",
+    "background": "transparent preferred or white/light exterior ready for removal",
+    "padding": "consistent safe margin, preserve silhouette",
+    "keepInternalLightRegions": true
+  },
+  "outputs": {
+    "master": "native resolution; preserve original",
+    "production": {
+      "format": "png",
+      "width": 80,
+      "height": 80,
+      "background": "transparent"
+    },
+    "reviewSizesPx": [
+      40,
+      80,
+      128,
+      256
+    ]
+  },
+  "styleReferenceIds": [
+    "g0-benchmark-01"
+  ],
+  "reviewCriteria": [
+    "Recognizable at 40px and 80px",
+    "Distinct from visually similar commodity IDs",
+    "Accurate subject and period details",
+    "Safe padding and transparency",
+    "Cohesion with benchmark commodities"
+  ]
+}

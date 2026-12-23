@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "profileId": "d2d-1870s",
+  "profileVersion": "1.0",
+  "status": "owner-approved art direction",
+  "name": "Dust to Dollars — 1870s engraving",
+  "historicalScope": "American West and trade culture circa the 1870s; represent the actual date and locale of the game's scene when specified.",
+  "defaultFidelity": "interpreted",
+  "defaultRole": "newspaper-plate",
+  "styleClauses": [
+    "Reimagine the reference as an original nineteenth-century American wood engraving; use the visual language of illustrated newspapers and Victorian trade catalogs, not an imitation of a particular published work.",
+    "Use crisp monochromatic dark ink, varied and tapered outlines, controlled negative space, form-following hatching, selective crosshatching and stippling; use marks to express material and volume.",
+    "Preserve subject identity, essential proportions, count and any required composition; infer believable details and period-plausible materials where the reference is incomplete.",
+    "Maintain clear tonal separation and focal hierarchy, with hand-cut character rather than mechanical uniformity.",
+    "Use a clean, light background or real transparency where appropriate; the game supplies its own paper texture."
+  ],
+  "excludeClauses": [
+    "Modern vector flat-color styling, smooth digital gradients, photographic rendering, artificial paper aging, foxing, ornamental borders, watermarks, logos or unrelated props.",
+    "Do not invent label copy or detached decoration unless requested; do not mimic a specific existing engraving exactly.",
+    "Do not force identical compositions, container silhouettes or mark density across distinct assets."
+  ],
+  "roles": [
+    {
+      "id": "commodity-inventory",
+      "version": "1.0",
+      "path": "commodity-inventory.json",
+      "status": "approved aesthetic; production assets pending"
+    },
+    {
+      "id": "newspaper-plate",
+      "version": "1.0",
+      "path": "newspaper-plate.json",
+      "status": "approved direction; visual proof pending"
+    },
+    {
+      "id": "fine-line-portrait",
+      "version": "1.0",
+      "path": "fine-line-portrait.json",
+      "status": "reserved; visual proof pending"
+    }
+  ],
+  "styleReferenceIds": [
+    "g0-benchmark-01"
+  ]
+}

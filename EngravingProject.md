@@ -121,7 +121,7 @@ Official references (recheck before implementation):
 
 Style is a versioned artistic contract, not an arbitrary per-image prompt. Keep a baseline profile and small role-specific overrides. Updating a profile creates a new version; already approved assets are not silently regenerated.
 
-### 4.1 Baseline: D2D 1870s engraving (candidate v1)
+### 4.1 Baseline: D2D 1870s engraving (v1.0 art direction)
 
 - Era: American West and trade culture circa the 1870s; period-plausible forms, materials, packaging and clothing appropriate to the depicted subject.
 - Medium: nineteenth-century wood engraving and fine line engraving. Crisp ink marks, tapered contours, parallel and form-following hatching, crosshatching in deep shadows, stipple where appropriate, restrained solid blacks and controlled negative space. No smooth airbrushed gradients, modern vector flat-color aesthetic, photorealistic rendering, distressed filter alone, modern product graphics, or excessive ornament.
@@ -140,7 +140,7 @@ Style is a versioned artistic contract, not an arbitrary per-image prompt. Keep 
 | Portrait | Identity, age, facial structure, plausible clothing; restrained facial stipple and hatching; likeness only when authorized |
 | Newspaper / scene / landscape | Deliberate depth, scenery and composition; finer linework allowed; no forced transparent icon framing |
 
-Implement commodity preset first. Other presets are specifications until real art is reviewed. Exact ink color, paper presentation, line weight and reference set are owner-approved decisions, not fixed by an AI provider.
+**Owner decision (G0, 2026-12-23):** preserve the approved moderately bold Victorian trade-catalog commodity aesthetic, use more detailed illustrated-newspaper wood engraving for the majority of larger player-facing artwork, and reserve fine-line engraving for selected portraits (e.g. poker characters and prospective NPCs). There is no separate agricultural style. Asset types select a role by intended use, not merely subject. See the [v1.0 profile records](profiles/README.md) and [G0 benchmark evidence](benchmarks/g0/README.md). Commodity aesthetic is approved, not individual production files; large newspaper and portrait visual proofs remain pending. Implement the commodity production loop first. Exact ink color, paper presentation, line weight and reference set are owner-approved decisions, not fixed by an AI provider.
 
 ### 4.3 Reference and profile records
 
@@ -284,4 +284,4 @@ Human review checklist: subject identity/count/orientation, plausible material/p
 - Rights-clear any reference, output and bundled font/ornament before public distribution. Do not store private source data or account credentials. The public GitHub repository is an explicit distribution destination, not temporary storage for all inputs.
 - At each milestone record version, actual implementation, proof images, owner actions/time, generation attempts, size/performance measurements, regression results, known defects, approved/deferred assets, cost and next task.
 
-**Immediate next action:** G0 — validate the new artistic workflow against real sources, then build G1's manual-assisted vertical slice. No authentication or paid provider work until the workflow is proven and the owner explicitly authorizes it.
+**Immediate next action:** Continue G0 — the commodity style sheet and profile direction are approved; generate separate masters, review inventory-scale derivatives, establish a larger newspaper proof, and document actual results. See [G0 remaining gates](benchmarks/g0/README.md). Then build G1's manual-assisted vertical slice. No authentication or paid provider work until the workflow is proven and the owner explicitly authorizes it.
