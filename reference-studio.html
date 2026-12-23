@@ -6,57 +6,53 @@
 <main class="studio">
  <section class="studio-pane construction">
   <div class="pane-title"><h2>Reference &amp; construction</h2><label class="file-button">Upload reference<input type="file" id="reference-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label></div>
-  <div class="preset-row"><label>Example<select id="preset"><option value="tools">Crossed pick &amp; shovel</option><option value="gold">Placer gold pan</option><option value="blank">Blank construction</option></select></label><button id="load-preset">Load</button></div>
   <div class="construction-details">
-   <label>Commodity — open construction<select id="commodity-id"><option value="">Unassigned / custom art</option></select></label>
+   <label>Asset<select id="commodity-id"><option value="">Custom artwork</option></select></label>
+   <div class="tool-row"><button id="export-recipe" class="primary-action">Save path to library</button><button id="new-construction">Clear</button></div>
    <p id="commodity-source" class="hint" role="status"></p>
-   <label>Assign current art to commodity<select id="assign-commodity"><option value="">Unassigned / custom art</option></select></label>
-   <label>Construction name<input id="construction-title" type="text" maxlength="80" placeholder="e.g. Salt Pork — slab"></label>
-   <div class="tool-row"><button id="new-construction">New blank</button><button id="save-construction">Save browser draft</button></div>
-   <div class="preset-row"><label>Saved browser drafts<select id="saved-construction"><option value="">None saved</option></select></label><button id="load-saved" disabled>Load draft</button><button id="delete-saved" disabled>Remove</button></div>
-   <div class="tool-row"><button id="load-repository" disabled>Load repository path</button></div>
-   <p class="hint">Browser drafts are private to this browser. Save path to library downloads the canonical JSON for your repository data/ folder.</p>
   </div>
   <div class="plate editor-plate"><canvas id="editor" width="512" height="512" aria-label="Editable reference construction. Click to place vertices, drag selected vertices."></canvas></div>
   <label class="range-row">Reference opacity <output id="opacity-value">65%</output><input id="opacity" type="range" min="0" max="100" value="65"></label>
-  <div class="trace-settings"><label>Threshold<input id="threshold" type="range" min="40" max="230" value="145"></label><label>Outline simplification<select id="simplify"><option value=".65">Fine</option><option value="1.2" selected>Balanced</option><option value="2.5">Coarse</option></select></label></div>
-  <div class="tool-row"><button id="trace-silhouette" disabled>Trace silhouette</button><button id="trace-regions" disabled>Trace enclosed regions</button></div>
-  <p class="hint">Silhouette and region tracing replace the material components; Undo restores them.</p>
-  <div class="tool-row"><button id="trace-contour" disabled>Trace pure outer outline</button><button id="clear-contour" disabled>Remove outer outline</button></div>
-  <label>Bridge small outline gaps<select id="contour-gap"><option value="0">Off</option><option value="1" selected>1 px (fine)</option><option value="2">2 px</option><option value="3">3 px</option></select></label>
-  <p id="contour-info" class="hint">Outer outline is an independent ink-only layer; it does not replace or shade the interior.</p>
+  <div class="tool-row"><button id="trace-shaded" class="primary-action" disabled>Trace shaded artwork</button><button id="trace-regions" disabled>Trace line art</button><button id="trace-silhouette" disabled>Trace silhouette</button></div>
+  <div class="trace-settings"><label>Background tolerance <output id="tone-sensitivity-value">10</output><input id="tone-sensitivity" type="range" min="2" max="60" value="10"></label><label>Tone detail<select id="tone-detail"><option value="24">Coarse</option><option value="40" selected>Fine</option><option value="48">Very fine</option></select></label></div>
+  <details class="advanced"><summary>Outline settings</summary>
+   <div class="trace-settings"><label>Line art threshold<input id="threshold" type="range" min="40" max="230" value="145"></label><label>Simplification<select id="simplify"><option value=".65">Fine</option><option value="1.2" selected>Balanced</option><option value="2.5">Coarse</option></select></label></div>
+   <div class="tool-row"><button id="trace-contour" disabled>Trace pure outer outline</button><button id="clear-contour" disabled>Remove outer outline</button></div>
+   <label>Bridge outline gaps<select id="contour-gap"><option value="0">Off</option><option value="1">1 px</option><option value="2" selected>2 px</option><option value="3">3 px</option></select></label>
+   <p id="contour-info" class="hint"></p>
+  </details>
   <div class="tool-row"><button id="draw-component">Draw component</button><button id="draw-hole">Draw cutout</button><button id="finish" disabled>Finish outline</button><button id="cancel" disabled>Cancel</button></div>
   <div class="tool-row"><button id="undo-point" disabled>Undo point</button><button id="insert-vertex" disabled>Insert vertex</button><button id="delete-vertex" disabled>Delete vertex</button><button id="undo">Undo edit</button></div>
   <p id="editor-help" class="hint">Select a component, then drag a vertex to adjust its outline.</p>
-  <textarea id="points" rows="4" spellcheck="false" aria-label="Selected outline vertices as JSON"></textarea><button id="apply-points">Apply vertices</button>
+  <details class="advanced"><summary>Edit vertices</summary><textarea id="points" rows="4" spellcheck="false" aria-label="Selected outline vertices as JSON"></textarea><button id="apply-points">Apply vertices</button></details>
  </section>
  <section class="studio-pane proof">
-  <div class="pane-title"><h2>Engraving proof</h2><div class="tool-row"><button id="export-png">Export PNG</button><button id="export-recipe">Save path to library</button></div></div>
+  <div class="pane-title"><h2>Engraving proof</h2><div class="tool-row"><button id="export-png">Export PNG</button></div></div>
   <div class="plate proof-plate"><div class="mat" id="result"></div></div>
   <div id="metrics" class="hint"></div>
   <div class="proof-settings"><label>Style<select id="style"><option value="copperplate">Fine copperplate</option><option value="newspaper">Newspaper</option><option value="woodcut">Bold woodcut</option></select></label><label>Resolution<select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label><label>View<select id="view"><option value="engraving">Engraving</option><option value="wireframe">Wireframe</option></select></label><label>Background<select id="background"><option value="paper">Antique paper</option><option value="transparent">Transparent</option></select></label></div>
   <div id="lighting" class="proof-settings"></div>
-  <div class="pane-title"><h2>Recipe JSON</h2><label class="file-button">Import recipe<input type="file" id="import-recipe" accept=".json,application/json"></label></div>
+  <details class="advanced" id="recipe-details"><summary>Recipe JSON</summary><div class="tool-row"><button id="load-repository" disabled>Reload repository path</button></div><div class="pane-title"><label class="file-button">Import recipe<input type="file" id="import-recipe" accept=".json,application/json"></label></div>
   <textarea id="recipe" rows="8" spellcheck="false" aria-label="Reference recipe JSON"></textarea>
-  <div class="tool-row"><button id="apply-recipe">Apply JSON</button><button id="copy-recipe">Copy JSON</button></div>
+  <div class="tool-row"><button id="apply-recipe">Apply JSON</button><button id="copy-recipe">Copy JSON</button></div></details>
  </section>
  <aside class="studio-pane layers">
   <div class="pane-title"><h2>Components</h2><span id="component-count" class="hint"></span></div>
-  <p class="hint">Bottom to top. Later components cover earlier ones. A cutout reveals whatever lies behind it.</p>
+
   <div class="tool-row"><button id="select-all">Select all</button><button id="clear-selection">Clear selection</button><span id="selected-count" class="hint"></span></div>
   <div id="component-list" class="component-list"></div>
   <div class="tool-row"><button id="move-down">Send back</button><button id="move-up">Bring forward</button><button id="delete-component">Delete</button></div>
   <hr><h2>Selected surface</h2><p id="batch-help" class="hint"></p>
   <div id="component-fields">
    <label>Name<input id="component-name" type="text" maxlength="60"></label>
-   <label>Material<select id="material"></select></label>
+   <label>Material<select id="material"></select></label><button id="remove-tone" disabled>Use material shading</button>
    <label>Surface<select id="surface"><option value="" disabled>Mixed — choose a surface</option><option value="flat">Flat</option><option value="convex">Convex</option><option value="concave">Concave</option><option value="cylinder">Cylindrical relief</option></select></label>
    <label>Relief depth <output id="depth-value"></output><input id="depth" type="range" min="0" max="1" step=".05"></label>
    <label>Grain / surface axis <output id="angle-value"></output><input id="angle" type="range" min="-180" max="180" step="1"></label>
    <label>Edit outline<select id="ring"></select></label>
    <button id="delete-hole">Delete selected cutout</button>
   </div>
-  <p class="hint">Relief controls approximate surface normals for fixed-view shading. They do not infer a rotatable 3D mesh.</p>
+
   <p id="status" role="status" aria-live="polite"></p>
  </aside>
 </main>

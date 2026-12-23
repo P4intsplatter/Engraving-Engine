@@ -167,8 +167,13 @@ with sync_playwright() as p:
     page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "reference-studio.html")
     page.locator("#result canvas").wait_for()
     recipe = lambda: json.loads(page.locator("#recipe").input_value())
-    assert len(recipe()["components"]) == 7
+    assert len(recipe()["components"]) == 0
     assert recipe()["schemaVersion"] == 2
+    tools_fixture=page.evaluate("""async()=>({... (await import('/src/reference/presets.js')).toolsReference(),commodityId:'picks_shovels',title:'Tools test'})""")
+    page.route("**/data/picks_shovels.json", lambda route: route.fulfill(json=tools_fixture))
+    page.locator("#commodity-id").select_option("picks_shovels")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'picks_shovels'")
+    assert len(recipe()["components"]) == 7
     page.locator("#select-all").click()
     assert page.locator("#selected-count").inner_text() == "7 selected"
     assert page.locator("#component-name").is_disabled()
@@ -190,9 +195,11 @@ with sync_playwright() as p:
         with page.expect_download() as info:
             page.locator(control).click()
         assert info.value.suggested_filename.endswith(ext)
-    page.locator("#preset").select_option("gold")
-    page.locator("#load-preset").click()
-    assert len(recipe()["components"]) == 4
+    page.route("**/data/salt_pork.json", lambda route: route.fulfill(status=404))
+    page.route("**/data/salt-pork.json", lambda route: route.fulfill(status=404))
+    page.locator("#commodity-id").select_option("salt_pork")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'salt_pork'")
+    assert not recipe()["components"]
     page.locator("#view").select_option("wireframe")
     page.locator("#view").select_option("engraving")
     svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="black" stroke-width="3"/></svg>'
@@ -208,14 +215,11 @@ with sync_playwright() as p:
     assert recipe()["components"][0]["material"] == "wood"
     assert recipe()["components"][0]["surface"] == "concave"
     original_components=recipe()["components"]
+    page.locator("details.advanced").first.locator("summary").click()
     page.locator("#trace-contour").click()
     assert recipe()["components"] == original_components and len(recipe()["contours"]) == 1
-    page.locator("#assign-commodity").select_option("salt_pork")
-    assert recipe()["commodityId"] == "salt_pork"
-    page.locator("#construction-title").fill("Salt Pork slab")
-    page.locator("#save-construction").click()
     saved=recipe()
-    assert saved["title"] == "Salt Pork slab"
+    assert saved["commodityId"] == "salt_pork" and saved["title"] == "Salt Pork"
     with page.expect_download() as info:
         page.locator("#export-recipe").click()
     assert info.value.suggested_filename == "salt_pork.json"
@@ -224,30 +228,35 @@ with sync_playwright() as p:
     page.locator("#commodity-id").select_option("salt_pork")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'salt_pork'")
     assert recipe() == saved
-    assert "Browser draft" in page.locator("#commodity-source").inner_text()
+    assert "Saved locally" in page.locator("#commodity-source").inner_text()
     # A published candidate auto-loads if there is no browser draft.
     remote = dict(saved, commodityId="gold_dust", title="Published placer gold test")
     page.route("**/data/gold_dust.json", lambda route: route.fulfill(json=remote))
     page.locator("#commodity-id").select_option("gold_dust")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'gold_dust'")
     assert recipe() == remote
-    assert "Repository path" in page.locator("#commodity-source").inner_text()
+    assert "Repository" in page.locator("#commodity-source").inner_text()
     assert page.locator("#trace-contour").is_disabled()
     # Missing path produces an explicitly labelled blank construction.
     page.route("**/data/coffee_beans.json", lambda route: route.fulfill(status=404))
     page.locator("#commodity-id").select_option("coffee_beans")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'coffee_beans'")
-    assert not recipe()["components"] and "No saved path" in page.locator("#commodity-source").inner_text()
+    assert not recipe()["components"] and "New path" in page.locator("#commodity-source").inner_text()
     # Local saved recipe takes priority over the repository path.
+    page.unroute("**/data/salt_pork.json")
     page.route("**/data/salt_pork.json", lambda route: route.fulfill(json=dict(saved, title="Published pork")))
     page.locator("#commodity-id").select_option("salt_pork")
-    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Salt Pork slab'")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Salt Pork'")
     assert recipe() == saved
+    page.locator("#recipe-details summary").click()
     page.locator("#load-repository").click()
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Published pork'")
-    page.locator("#saved-construction").select_option(label="Salt Pork slab")
-    page.locator("#load-saved").click()
+    page.locator("#commodity-id").select_option("coffee_beans")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'coffee_beans'")
+    page.locator("#commodity-id").select_option("salt_pork")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Salt Pork'")
     assert recipe() == saved
+    page.locator("details.advanced").first.locator("summary").click()
     page.locator("#clear-contour").click()
     assert "contours" not in recipe()
     page.locator("#undo").click()
@@ -262,8 +271,7 @@ with sync_playwright() as p:
     assert len(recipe()["components"][0]["holes"]) == 1
     page.locator("#undo").click()
     assert len(recipe()["components"][0]["holes"]) == 0
-    page.locator("#preset").select_option("blank")
-    page.locator("#load-preset").click()
+    page.locator("#new-construction").click()
     assert len(recipe()["components"]) == 0
     page.locator("#draw-component").click()
     for x,y in [(60,60),(180,60),(180,180),(60,180)]:
@@ -278,8 +286,29 @@ with sync_playwright() as p:
     page.locator("#recipe").fill(json.dumps(previous))
     page.locator("#apply-recipe").click()
     assert recipe() == previous
-    page.locator("#preset").select_option("tools")
-    page.locator("#load-preset").click()
+    # Shaded vector reference: a pale center label with dark side edges and gradient body.
+    page.route("**/data/canned_peaches.json", lambda route: route.fulfill(status=404))
+    page.locator("#commodity-id").select_option("canned_peaches")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'canned_peaches'")
+    shaded_svg=b'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><defs><linearGradient id="g"><stop offset="0" stop-color="#e7d2a8"/><stop offset="1" stop-color="#534238"/></linearGradient></defs><rect x="30" y="10" width="60" height="100" rx="5" fill="url(#g)" stroke="#ad9c85"/><rect x="31" y="30" width="58" height="60" fill="#fffdf9"/><circle cx="60" cy="60" r="18" fill="url(#g)"/></svg>'
+    page.locator("#reference-file").set_input_files({"name":"shaded.svg","mimeType":"image/svg+xml","buffer":shaded_svg})
+    page.wait_for_function("!document.querySelector('#trace-shaded').disabled")
+    page.locator("#trace-shaded").click()
+    shaded=recipe()
+    assert len(shaded["components"]) == 1
+    assert len(set(shaded["components"][0]["toneField"]["values"])) > 5
+    assert shaded["components"][0]["toneField"]["size"] == 40
+    with page.expect_download() as info:
+        page.locator("#export-recipe").click()
+    assert info.value.suggested_filename == "canned_peaches.json"
+    page.locator("#new-construction").click()
+    assert not recipe()["components"]
+    page.locator("#undo").click()
+    assert recipe() == shaded
+    page.locator("#remove-tone").click()
+    assert "toneField" not in recipe()["components"][0]
+    page.locator("#undo").click()
+    assert recipe() == shaded
     page.screenshot(path="benchmarks/lab-reference-studio.png",full_page=True)
     ref_metrics=page.evaluate("""async () => {
       const {EngravingEngine}=await import('/src/engine.js');

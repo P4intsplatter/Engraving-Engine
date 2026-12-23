@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.6  
+**Document version:** 1.7  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -393,11 +393,18 @@ The new optional recipe fields are additive; previous reference and legacy drawi
 - [x] Document reference folder conventions for owner/agent-assisted construction. Prefer clean line art; photos may need interpretation and redrawing. Use rights-cleared source material.
 - [ ] Owner reviews candidates at inventory size. Only approved recipes replace production art through the host resolver; retain original SVGs as fallbacks during migration.
 
+### M3.10 — Shaded-reference transfer and streamlined proofing
+
+- [x] Separate foreground geometry from reference luminance; detect a silhouette from border-background contrast, then sample a bounded tonal control mesh and render seeded stippling with local tonal-transition emphasis.
+- [x] Support gradient-filled basic SVGs, preserve legacy line-art modes and reference recipes, and expose background tolerance, tone detail, ink/contrast adjustments and removal of captured tone.
+- [x] Simplify the studio to one asset selector, upload/trace/edit, save or clear. Advanced geometry and JSON controls remain collapsible.
+- [ ] Review colored references at inventory size; flat source tones are not rotatable 3D geometry. Low-contrast boundaries may need manual correction.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
 
-**Dependency:** M3.5–M3.9 geometry/quality gates must pass before work begins.
+**Dependency:** M3.5–M3.10 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.

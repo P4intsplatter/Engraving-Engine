@@ -1,5 +1,5 @@
-# Engraving Engine — Sprint 3.9: commodity path library
-Version 0.3.9-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Sprint 3.10: shaded-reference tracing (commodity quality gate)
+Version 0.3.10-alpha.1 · Standalone Dust to Dollars subsystem.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -11,27 +11,14 @@ On Windows, use `py -m http.server 8000` if Python is installed under the Python
 Select one of the 20 production commodities, four specimens, or a surface/material study and adjust the recipe and light. Barrel and whiskey now default to version 4, with stable surface-following marks; version 3 remains selectable for direct comparison. Select **Load barrel lighting benchmark** to recreate the reported settings at 30° (change only elevation to 57°). Thirteen more commodities now default to v4 projected assemblies; the cylinder, cone, and cube retain version 3. Use the [catalog review gallery](catalog-review.html) to compare every commodity with its legacy version at 40, 80, 128, or 256 px. Six deferred goods retain v2. Camera azimuth/elevation, width/height and barrel bulge are editable; choose Wireframe to inspect construction. Explicit legacy versions remain available. Export a PNG or compact JSON from the preview. The JSON editor is editable: apply valid JSON to reproduce an illustration. The transparent option leaves the background clear; filled paper-colored object surfaces retain opaque negative-space ink treatment.
 
 ## Reference Studio
-Open [Reference Studio](reference-studio.html). Load the crossed hand tools or the gold pan example, or start with a blank construction. Upload a local PNG, JPEG, WebP or basic SVG (up to 8 MB); trace a silhouette or enclosed regions, or draw each component manually. Correct vertices and cutouts, set material/relief/grain axis, reorder components, and adjust the light. Export JSON and PNG, or import a previous JSON recipe.
+Open [Reference Studio](reference-studio.html). Choose an asset, upload a reference, trace or edit the construction, then Save path to library or Clear. The asset selector opens the latest locally saved draft first, otherwise the canonical repository path, otherwise a blank construction. Save downloads `data/<commodity_id>.json` by filename and saves a local draft. Move the JSON into the root data folder and commit it; the webpage cannot write to GitHub directly. Clear affects the current construction, not saved files. JSON import and repository reload remain under Recipe JSON.
 
-The uploaded image is only a temporary editor underlay. Exported JSON stores the outline coordinates, components and shading settings; no bitmap, SVG source, external URL or executable code. The same renderer consumes the recipe:
+### Reference tracing
+- **Trace shaded artwork:** for colored illustrations, photos on a uniform background, or artwork with light/shadow. Background-distance segmentation finds the exterior independently of luminance, then captures a compact, quantized tonal control mesh per form. Seeded stipple density and size reproduce highlights/shadows and accent tonal transitions. Background tolerance controls how close to the border color a pixel may be; lower values retain pale edges. Tone detail controls mesh resolution. Line density, contrast and weight tune the ink. Select components and choose Use material shading to drop captured tones.
+- **Trace line art:** detects enclosed regions from thresholded line drawings. **Trace silhouette:** detects external outline using the existing threshold. Outline settings allow gap closing and independent outline strokes.
+- Manually correct vertices, cutouts and layers, select multiple components to assign materials/surfaces. Basic SVG including local inline gradient definitions is supported; scripts and external references remain disallowed.
 
-```js
-const recipe = JSON.parse(savedReferenceJson);
-const {canvas} = new EngravingEngine().render(recipe, {width:80, background:'transparent'});
-```
-
-Automatic tracing works best on clean, closed line art; crossing parts, holes and material regions may need manual corrections. Reference relief is fixed-view, not a rotatable 3D mesh. The six deferred commodity defaults remain unchanged pending visual approval.
-
-
-
-### Faster commodity proofing (Sprint 3.8)
-1. Choose a commodity in **Commodity — open construction** to load the most recently saved browser draft, then the published `data/<commodity_id>.json` if no draft exists, or a clearly labeled blank recipe if neither exists. To assign existing artwork without changing its geometry, use **Assign current art to commodity**. Name the construction and save a browser draft or use **Save path to library** to download the canonical JSON.
-2. Check individual components or use **Select all**. Material and surface changes apply to every checked component as one undoable edit. Click a component name to return to single-component geometry editing.
-3. After tracing enclosed regions, click **Trace pure outer outline** to add a continuous, unshaded exterior stroke above the existing regions. The optional 0–3 px gap closing helps bridge small breaks in the reference. Removing/retracing the exterior does not replace interior components. This does not automatically reconstruct missing internal boundaries.
-
-**Path library:** Save path to library downloads `data/<commodity_id>.json` by filename (e.g. `salt_pork.json`) and saves a named browser draft when possible. Move the download into the root `data/` folder and commit it yourself; the webpage cannot write to GitHub directly. Load repository path explicitly loads the published version. Repository candidates are not automatically used in production. Original SVG fallback art remains until approval. See [data/README.md](data/README.md) and [references/README.md](references/README.md) for the authoring workflow.
-
-Schema 2 accepts optional `title`, `commodityId`, and `contours` fields. Old reference recipes remain valid and render unchanged; new fields require this newer engine. Browser-local saves store only JSON, and are not synced across devices or pushed to GitHub automatically.
+Reference recipes remain code-generated, with numeric geometry and optional compact 4-bit tone control fields rather than embedded source images. Tone fields approximate the fixed reference lighting and are not inferred 3D materials; similar-colored object/background boundaries and fine details may require editing. Old recipes render unchanged. The new optional `toneField` is supported only by the newer engine. Existing SVG fallbacks remain in place pending owner approval.
 
 ## Source
 - `src/reference/`: polygon validation, local raster tracing, material-aware shallow relief engraving and authored presets.

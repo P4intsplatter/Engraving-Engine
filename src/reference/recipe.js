@@ -1,5 +1,6 @@
 import {commodityCatalog} from '../templates/commodities/catalog.js';
 import {profiles} from '../core/recipe.js';
+import {validateToneField} from './tones.js';
 import {simplePolygon,inside,ringsIntersect} from './geometry.js';
 export const referenceMaterials=Object.freeze(['wood','iron','cloth','stone','leather','skin','gold','paper']);
 export const referenceSurfaces=Object.freeze(['flat','convex','concave','cylinder']);
@@ -29,9 +30,9 @@ export function validateReferenceRecipe(r){
  object(r.overrides,Object.keys(rules),'overrides');
  const overrides={};for(const [k,v] of Object.entries(r.overrides))overrides[k]=num(v,...rules[k],k);
  if(!Array.isArray(r.components)||r.components.length>32)throw Error('At most 32 components allowed.');
- const ids=new Set();let vertexCount=0;
+ const ids=new Set();let vertexCount=0,toneCells=0;
  const components=r.components.map(c=>{
-  object(c,['id','name','points','holes','material','surface','depth','angle'],'component');
+  object(c,['id','name','points','holes','material','surface','depth','angle','toneField'],'component');
   if(typeof c.id!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(c.id)||ids.has(c.id))throw Error('Invalid or duplicate component ID.');
   ids.add(c.id);if(typeof c.name!=='string'||!c.name.trim()||c.name.length>60)throw Error('Invalid component name.');
   if(!referenceMaterials.includes(c.material)||!referenceSurfaces.includes(c.surface))throw Error('Invalid material or surface.');
@@ -43,7 +44,8 @@ export function validateReferenceRecipe(r){
    for(let j=0;j<i;j++)if(ringsIntersect(h,holes[j])||inside(h[0],holes[j])||inside(holes[j][0],h))throw Error('Cutouts must not overlap.');
   }
   vertexCount+=points.length+holes.reduce((n,h)=>n+h.length,0);
-  return {id:c.id,name:c.name.trim(),points,holes,material:c.material,surface:c.surface,depth:num(c.depth,0,1,'depth'),angle:num(c.angle,-180,180,'angle')};
+  const tone=Object.hasOwn(c,'toneField')?validateToneField(c.toneField):null;if(tone)toneCells+=tone.size*tone.size;
+  return {id:c.id,name:c.name.trim(),points,holes,material:c.material,surface:c.surface,depth:num(c.depth,0,1,'depth'),angle:num(c.angle,-180,180,'angle'),...(tone?{toneField:tone}:{})};
  });
  const extra={};
  if(Object.hasOwn(r,'title')){
@@ -59,6 +61,7 @@ export function validateReferenceRecipe(r){
   extra.contours=r.contours.map(ring);
   vertexCount+=extra.contours.reduce((n,p)=>n+p.length,0);
  }
+ if(toneCells>8192)throw Error('At most 8192 tonal control points allowed.');
  if(vertexCount>2048)throw Error('At most 2048 total vertices allowed.');
  return {schemaVersion:2,template:'reference',templateVersion:1,seed:r.seed,style:r.style,overrides,components,...extra};
 }

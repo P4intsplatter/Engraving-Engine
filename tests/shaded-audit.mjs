@@ -1,0 +1,13 @@
+import {createRequire} from 'node:module';
+import {traceShadedRaster} from '../src/reference/tones.js';
+import {EngravingEngine,defaultReferenceRecipe,referenceComponent} from '../src/engine.js';
+import {svg} from './diagnostic-svg.mjs';
+const sharp=createRequire(import.meta.url)('sharp');
+const original=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><defs><linearGradient id="g"><stop stop-color="#efdcac"/><stop offset="1" stop-color="#63574d"/></linearGradient><linearGradient id="p"><stop stop-color="#fbd37a"/><stop offset="1" stop-color="#aa6630"/></linearGradient></defs><rect width="256" height="256" fill="white"/><rect x="68" y="30" width="120" height="196" rx="8" fill="url(#g)" stroke="#8b8476" stroke-width="2"/><ellipse cx="128" cy="32" rx="60" ry="12" fill="#969a95" stroke="#636963"/><rect x="69" y="64" width="118" height="122" fill="#fffdf9"/><path d="M68 64V186M188 64V186" stroke="#aa9c8c"/><circle cx="114" cy="118" r="27" fill="url(#p)"/><ellipse cx="144" cy="142" rx="27" ry="24" fill="#eac780" stroke="#ba9160"/><ellipse cx="144" cy="142" rx="10" ry="15" fill="#86613e"/><path d="M110 94Q90 70 122 86Q138 68 145 90L117 99Z" fill="#5c9c78"/></svg>');
+const raw=await sharp(original).ensureAlpha().raw().toBuffer();
+const shapes=traceShadedRaster(raw,256,256,{sensitivity:10});
+const r=defaultReferenceRecipe(shapes.map((p,i)=>referenceComponent('form-'+i,'Shaded form',p.points,{material:'paper',toneField:p.toneField})));
+const e=new EngravingEngine(),g=e.generateCommands(r,{width:256});
+console.log(shapes.length,'forms',g.markCount,'marks',JSON.stringify(r).length,'bytes');
+const proof=await sharp(svg(g)).png().toBuffer();
+await sharp({create:{width:512,height:256,channels:3,background:'#f5efdf'}}).composite([{input:await sharp(original).png().toBuffer(),left:0,top:0},{input:proof,left:256,top:0}]).png().toFile('benchmarks/shaded-audit.png');

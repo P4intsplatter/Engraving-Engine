@@ -332,3 +332,33 @@ test('repository path lookup distinguishes missing file from failed or invalid p
  await assert.rejects(loadLibraryRecipe('salt_pork',async()=>({ok:false,status:503})));
  await assert.rejects(loadLibraryRecipe('salt_pork',async()=>({ok:true,status:200,json:async()=>({...r,commodityId:'gold_dust'})})));
 });
+
+import {traceShadedRaster,sampleTone} from '../src/reference/tones.js';
+test('shaded trace treats pale label and gradient as one form and preserves tonal range',()=>{
+ const w=100,h=100,rgba=new Uint8ClampedArray(w*h*4).fill(255);
+ for(let y=10;y<90;y++)for(let x=25;x<75;x++){
+  const k=(y*w+x)*4,v=x===25||x===74?160:y>=30&&y<70?253:Math.round(225-(x-25)*2.6);
+  rgba[k]=v;rgba[k+1]=v;rgba[k+2]=v;
+  if(y>=40&&y<60&&x>=40&&x<60){rgba[k]=200;rgba[k+1]=130;rgba[k+2]=60;}
+ }
+ const parts=traceShadedRaster(rgba,w,h,{sensitivity:10});
+ assert.equal(parts.length,1);
+ assert.ok(Math.abs(area(parts[0].points))>24000);
+ const t=parts[0].toneField;
+ assert.equal(t.values.length,1600);
+ assert.ok(sampleTone(t,.85,.1)>sampleTone(t,.15,.1)+.15);
+ assert.ok(sampleTone(t,.5,.5)>sampleTone(t,.2,.5)+.2);
+ const r=defaultReferenceRecipe([referenceComponent('shade','Shaded artwork',parts[0].points,{toneField:t,material:'paper'})]);
+ const a=e.generateCommands(r),b=e.generateCommands(JSON.parse(JSON.stringify(r)));
+ assert.deepEqual(a.commands,b.commands);
+ assert.ok(a.commands.some(c=>c.op==='dots'&&c.points.length>100));
+ assert.ok(a.commands.filter(c=>c.op==='fill').length===1);
+ assert.throws(()=>e.validateRecipe({...r,components:[{...r.components[0],toneField:{size:40,values:'bad'}}]}));
+ assert.deepEqual(traceShadedRaster(new Uint8ClampedArray(w*h*4).fill(255),w,h),[]);
+});
+
+test('canonical lookup falls back to an existing legacy export filename',async()=>{
+ const r={...toolsReference(),commodityId:'salt_pork',title:'Legacy pork'},calls=[];
+ assert.deepEqual(await loadLibraryRecipe('salt_pork',async url=>{calls.push(url.pathname.split('/').at(-1));return calls.length===1?{status:404}:{ok:true,status:200,json:async()=>r};}),validateReferenceRecipe(r));
+ assert.deepEqual(calls,['salt_pork.json','salt-pork.json']);
+});

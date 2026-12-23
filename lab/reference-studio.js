@@ -1,14 +1,14 @@
 import {EngravingEngine,defaultReferenceRecipe,referenceComponent,profiles,commodityCatalog} from '../src/engine.js';
 import {referenceMaterials,validateReferenceRecipe} from '../src/reference/recipe.js';
-import {toolsReference,goldReference} from '../src/reference/presets.js';
 import {componentPath} from '../src/reference/geometry.js';
 import {commodityPath,libraryFilename,latestLocalRecipe,loadLibraryRecipe} from '../src/reference/library.js';
+import {traceShadedRaster} from '../src/reference/tones.js';
 import {traceRaster} from '../src/reference/trace.js';
 const $=id=>document.getElementById(id),engine=new EngravingEngine(),canvas=$('editor'),ctx=canvas.getContext('2d');
 const raster=document.createElement('canvas');raster.width=raster.height=256;
-let reference=null,recipe=validateReferenceRecipe(toolsReference()),selected=recipe.components[0]?.id??null,ringIndex=-1,vertex=-1,draft=null,drag=null,history=[],sequence=1,result=null,frame=0;
+let reference=null,recipe=validateReferenceRecipe(defaultReferenceRecipe()),selected=recipe.components[0]?.id??null,ringIndex=-1,vertex=-1,draft=null,drag=null,history=[],sequence=1,result=null,frame=0;
 let batch=new Set(selected?[selected]:[]);
-let baseline=JSON.stringify(recipe),source='Example construction',loading=false;
+let baseline=JSON.stringify(recipe),source='New path',loading=false;
 const storageKey='engraving-reference-constructions-v1';
 const clone=x=>JSON.parse(JSON.stringify(x)),current=()=>recipe.components.find(c=>c.id===selected),ring=()=>{const c=current();return c?(ringIndex<0?c.points:c.holes[ringIndex]):null;};
 function status(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);}
@@ -58,7 +58,7 @@ function sync(){
    if(check.checked){batch.add(c.id);selected=c.id;}else{batch.delete(c.id);if(selected===c.id)selected=[...batch].at(-1)??null;}
    ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();
   });
-  s.textContent=c.name;m.textContent=c.material;b.append(s,m);b.setAttribute('aria-pressed',String(batch.has(c.id)));b.classList.toggle('primary',c.id===selected);b.dataset.component=c.id;
+  s.textContent=c.name;m.textContent=c.toneField?'stippling':c.material;b.append(s,m);b.setAttribute('aria-pressed',String(batch.has(c.id)));b.classList.toggle('primary',c.id===selected);b.dataset.component=c.id;
   b.addEventListener('click',()=>{selected=c.id;batch=new Set([c.id]);ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();});
   row.append(check,b);return row;
  }));
@@ -67,7 +67,8 @@ function sync(){
  $('select-all').disabled=!recipe.components.length||batch.size===recipe.components.length;
  $('clear-selection').disabled=!batch.size;
  const c=current(),idx=recipe.components.indexOf(c),single=!!c&&batch.size===1,parts=recipe.components.filter(c=>batch.has(c.id));
- $('batch-help').textContent=batch.size>1?'Material and surface changes apply to all '+batch.size+' selected components. Select one to edit its geometry.':'Check multiple components to change their material or surface together.';
+ $('batch-help').textContent=batch.size>1?'Editing '+batch.size+' selected components.':'';
+ $('remove-tone').disabled=!parts.some(p=>p.toneField);
  for(const id of ['component-name','depth','angle','ring','apply-points','points','draw-hole','delete-component'])$(id).disabled=!single;
  for(const id of ['material','surface'])$(id).disabled=!parts.length;
  $('move-down').disabled=!single||idx<=0;$('move-up').disabled=!single||idx===recipe.components.length-1;
@@ -85,12 +86,12 @@ function sync(){
  $('draw-component').classList.toggle('drawing-active',draft?.kind==='component');$('draw-hole').classList.toggle('drawing-active',draft?.kind==='hole');
  $('editor-help').classList.toggle('drawing-active',!!draft);
  $('editor-help').textContent=draft?(draft.kind==='hole'?'Drawing cutout':'Drawing component')+' · '+draft.points.length+' vertices. Click the canvas; Finish after 3 or more.':'Select a component, then drag a vertex or edit its coordinate list.';
- $('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;$('trace-contour').disabled=!reference;$('clear-contour').disabled=!(recipe.contours?.length);
- $('contour-info').textContent=(recipe.contours?.length??0)+' exterior paths · ink only, drawn above the interior components.';
- $('commodity-id').value=recipe.commodityId??'';$('assign-commodity').value=recipe.commodityId??'';
+ $('trace-shaded').disabled=!reference;$('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;$('trace-contour').disabled=!reference;$('clear-contour').disabled=!(recipe.contours?.length);
+ $('contour-info').textContent=(recipe.contours?.length??0)+' exterior paths';
+ $('commodity-id').value=recipe.commodityId??'';
  $('commodity-source').textContent=JSON.stringify(recipe)===baseline?source:'Unsaved edits · '+commodityName(recipe.commodityId);
  $('load-repository').disabled=loading||!recipe.commodityId;$('commodity-id').disabled=loading;
- refreshSaved(saveKey(recipe));$('construction-title').value=recipe.title??'';
+ $('export-recipe').disabled=!(recipe.components.length||recipe.contours?.length);
  $('style').value=recipe.style;
  for(const [id,,fallback] of controls){const v=recipe.overrides[id]??profiles[recipe.style][id]??fallback;$(id).value=v;$(id+'-value').value=id.startsWith('light')?v+'°':Number(v).toFixed(2);}
 }
@@ -145,19 +146,19 @@ for(const key of ['material','surface'])$(key).onchange=()=>{
 };
 $('select-all').onclick=()=>{batch=new Set(recipe.components.map(c=>c.id));selected=selected??recipe.components[0]?.id??null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
 $('clear-selection').onclick=()=>{batch.clear();selected=null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
-$('load-preset').onclick=()=>{if(canSwitch())openConstruction($('preset').value==='tools'?toolsReference():$('preset').value==='gold'?goldReference():defaultReferenceRecipe(),'Example construction');};
 $('opacity').oninput=()=>{$('opacity-value').value=$('opacity').value+'%';drawEditor();};
+$('tone-sensitivity').oninput=()=>{$('tone-sensitivity-value').value=$('tone-sensitivity').value;};
 $('style').onchange=()=>mutate(r=>{r.style=$('style').value;});
 for(const id of ['resolution','view','background'])$(id).onchange=draw;
 function sanitizedSvg(text){
  if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('SVG declarations not supported.');
  const xml=new DOMParser().parseFromString(text,'image/svg+xml'),root=xml.documentElement;
  if(root.localName!=='svg'||xml.querySelector('parsererror'))throw Error('Invalid SVG.');
- const tags=new Set(['svg','g','path','rect','circle','ellipse','polygon','polyline','line','title','desc']);
- const attrs=new Set(['xmlns','viewBox','width','height','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','d','points','transform','fill','fill-rule','fill-opacity','stroke','stroke-width','stroke-linejoin','stroke-linecap','stroke-opacity','opacity','preserveAspectRatio']);
+ const tags=new Set(['svg','g','path','rect','circle','ellipse','polygon','polyline','line','title','desc','defs','linearGradient','radialGradient','stop']);
+ const attrs=new Set(['xmlns','viewBox','width','height','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','d','points','transform','fill','fill-rule','fill-opacity','stroke','stroke-width','stroke-linejoin','stroke-linecap','stroke-opacity','opacity','preserveAspectRatio','id','gradientUnits','gradientTransform','offset','stop-color','stop-opacity','fx','fy','fr','spreadMethod']);
  for(const node of [root,...root.querySelectorAll('*')]){
   if(!tags.has(node.localName))throw Error('SVG must contain only basic shapes and groups.');
-  for(const attr of [...node.attributes])if(!attrs.has(attr.name)||/url\s*\(|javascript:|https?:|data:/i.test(attr.value)&&attr.name!=='xmlns')node.removeAttribute(attr.name);
+  for(const attr of [...node.attributes])if(!attrs.has(attr.name)||((/url\s*\(|javascript:|https?:|data:/i.test(attr.value)&&attr.name!=='xmlns')&&!(['fill','stroke'].includes(attr.name)&&/^url\(#[a-zA-Z0-9_.:-]+\)$/.test(attr.value))))node.removeAttribute(attr.name);
  }
  root.setAttribute('xmlns','http://www.w3.org/2000/svg');
  return new XMLSerializer().serializeToString(root);
@@ -197,7 +198,7 @@ $('trace-contour').onclick=()=>{
  }catch(e){status(e.message,true);}
 };
 $('clear-contour').onclick=()=>mutate(r=>{delete r.contours;},'Exterior outlines removed.');
-for(const item of commodityCatalog)for(const id of ['commodity-id','assign-commodity'])$(id).append(new Option(item.name,item.id));
+for(const item of commodityCatalog)$('commodity-id').append(new Option(item.name,item.id));
 const commodityName=id=>commodityCatalog.find(c=>c.id===id)?.name??'Custom artwork';
 function savedRecipes(){
  const raw=JSON.parse(localStorage.getItem(storageKey)??'[]');
@@ -205,20 +206,10 @@ function savedRecipes(){
  return raw.map(validateReferenceRecipe);
 }
 const saveKey=r=>JSON.stringify([r.commodityId??'',r.title??'']);
-function refreshSaved(key=''){
- try{
-  const saved=savedRecipes().filter(r=>(r.commodityId??'')===(recipe.commodityId??''));
-  $('saved-construction').replaceChildren(new Option(saved.length?'Choose saved draft':'No browser drafts for this good',''));
-  for(const r of [...saved].reverse())$('saved-construction').append(new Option(r.title,saveKey(r)));
-  $('saved-construction').value=key;
-  if(!$('saved-construction').value)$('saved-construction').value='';
- }catch(e){status(e.message,true);}
- const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;
-}
 function storeDraft(r){
  const saved=savedRecipes(),key=saveKey(r),i=saved.findIndex(x=>saveKey(x)===key);
- if(i>=0)saved.splice(i,1);else if(saved.length>=100)throw Error('At most 100 named constructions. Export and remove an old recipe first.');
- saved.push(r);localStorage.setItem(storageKey,JSON.stringify(saved));baseline=JSON.stringify(r);source='Browser draft · '+commodityName(r.commodityId);refreshSaved(key);$('commodity-source').textContent=source;
+ if(i>=0)saved.splice(i,1);else if(saved.length>=100)throw Error('At most 100 saved constructions.');
+ saved.push(r);localStorage.setItem(storageKey,JSON.stringify(saved));baseline=JSON.stringify(r);source='Saved locally';$('commodity-source').textContent=source;
 }
 function canSwitch(){
  return JSON.stringify(recipe)===baseline||window.confirm('Open another construction? Current edits are not saved. Undo can restore the geometry, but not the reference image.');
@@ -237,31 +228,36 @@ async function openCommodity(id,repositoryOnly=false){
  try{
   if(!repositoryOnly){
    let local=null;try{local=latestLocalRecipe(savedRecipes(),id);}catch(e){status('Browser drafts unavailable: '+e.message,true);}
-   if(local){openConstruction(local,'Browser draft · '+commodityName(id));return;}
+   if(local){openConstruction(local,'Saved locally');return;}
   }
   const published=id?await loadLibraryRecipe(id):null;
   if(JSON.stringify(recipe)!==before)throw Error('Construction changed while loading. Try again.');
-  if(published){openConstruction(published,'Repository path · '+commodityPath(id));return;}
+  if(published){openConstruction(published,'Repository path');return;}
   if(repositoryOnly){status('No published recipe at '+commodityPath(id)+'. Current construction unchanged.',true);return;}
   const blank=defaultReferenceRecipe();if(id){blank.commodityId=id;blank.title=commodityName(id);}
-  openConstruction(blank,id?'No saved path · new '+commodityName(id)+' construction':'New custom construction');
+  openConstruction(blank,'New path');
  }catch(e){status(e.message,true);}
  finally{loading=false;$('commodity-id').disabled=false;$('commodity-id').value=recipe.commodityId??'';$('load-repository').disabled=!recipe.commodityId;$('commodity-source').textContent=JSON.stringify(recipe)===baseline?source:'Unsaved edits · '+commodityName(recipe.commodityId);}
 }
 $('commodity-id').onchange=()=>openCommodity($('commodity-id').value);
 $('load-repository').onclick=()=>openCommodity(recipe.commodityId,true);
-$('assign-commodity').onchange=()=>{
- const id=$('assign-commodity').value;source='Current artwork · '+commodityName(id);
- mutate(r=>{if(id){r.commodityId=id;if(!r.title)r.title=commodityName(id);}else delete r.commodityId;},'Current artwork assigned without changing its geometry.');
+$('new-construction').onclick=()=>{
+ if(!canSwitch())return;
+ const r=defaultReferenceRecipe();if(recipe.commodityId){r.commodityId=recipe.commodityId;r.title=commodityName(r.commodityId);}
+ openConstruction(r,'New path');status('Current path cleared. Saved copies unchanged.');
 };
-$('construction-title').onchange=()=>{const title=$('construction-title').value.trim();mutate(r=>{if(title)r.title=title;else delete r.title;},'Construction name updated.');};
-$('saved-construction').onchange=()=>{const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;};
-$('save-construction').onclick=()=>{
- try{const r=validateReferenceRecipe(recipe);if(!r.title)throw Error('Enter a construction name before saving.');storeDraft(r);status('Browser draft saved: '+r.title+'.');}catch(e){status(e.message,true);}
+$('trace-shaded').onclick=()=>{
+ if(!reference)return;
+ try{
+  const data=raster.getContext('2d').getImageData(0,0,256,256).data;
+  const parts=traceShadedRaster(data,256,256,{sensitivity:Number($('tone-sensitivity').value),detail:Number($('tone-detail').value),tolerance:Number($('simplify').value),gapClose:Number($('contour-gap').value)});
+  if(!parts.length)throw Error('No object detected. Lower background tolerance.');
+  const next=clone(recipe);delete next.contours;
+  next.components=parts.map((p,i)=>referenceComponent('shade-'+(i+1),'Shaded form '+(i+1),p.points,{material:'paper',surface:'flat',toneField:p.toneField}));
+  apply(next,parts.length+' shaded form(s) traced.',next.components[0].id,true,true);
+ }catch(e){status(e.message,true);}
 };
-$('load-saved').onclick=()=>{try{const r=savedRecipes().find(r=>saveKey(r)===$('saved-construction').value);if(r&&canSwitch())openConstruction(r,'Browser draft · '+commodityName(r.commodityId));}catch(e){status(e.message,true);}};
-$('delete-saved').onclick=()=>{try{const key=$('saved-construction').value;if(!key)return;localStorage.setItem(storageKey,JSON.stringify(savedRecipes().filter(r=>saveKey(r)!==key)));refreshSaved();status('Browser draft removed. Current construction unchanged.');}catch(e){status(e.message,true);}};
-$('new-construction').onclick=()=>{if(!canSwitch())return;const r=defaultReferenceRecipe();if(recipe.commodityId){r.commodityId=recipe.commodityId;r.title=commodityName(r.commodityId);}openConstruction(r,'New blank construction');};
+$('remove-tone').onclick=()=>mutate(r=>{for(const c of r.components)if(batch.has(c.id))delete c.toneField;},'Material shading applied.');
 function filename(ext){
  const slug=(recipe.title??recipe.commodityId??'reference-engraving').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'reference-engraving';
  return slug+'.'+ext;
@@ -270,13 +266,13 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 $('export-png').onclick=()=>result?.canvas.toBlob(b=>{if(b)download(b,filename('png'));});
 $('export-recipe').onclick=()=>{
  try{
-  const r=validateReferenceRecipe(recipe);if(!r.components.length&&!r.contours?.length)throw Error('Draw or load a construction before saving a path.');
+  const r=validateReferenceRecipe({...recipe,title:recipe.title??commodityName(recipe.commodityId)});if(!r.components.length&&!r.contours?.length)throw Error('Draw or load a construction before saving a path.');
   const name=libraryFilename(r);download(new Blob([JSON.stringify(r)],{type:'application/json'}),name);
-  let note='';if(r.title)try{storeDraft(r);}catch(e){note=' Browser draft could not be saved: '+e.message;}
-  status('JSON download started: '+name+'. '+(r.commodityId?'Place it in repository '+commodityPath(r.commodityId)+'.':'Assign a commodity to use a canonical library filename.')+note,!!note);
+  let note='';if(r.title)try{recipe=r;storeDraft(r);sync();draw();}catch(e){note=' Browser draft could not be saved: '+e.message;}
+  status('Downloaded '+name+'.'+note,!!note);
  }catch(e){status(e.message,true);}
 };
 $('apply-recipe').onclick=()=>{try{apply(JSON.parse($('recipe').value),'Recipe loaded (unsaved edits).',null,true,true);}catch(e){status(e.message,true);}};
-$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');const incoming=validateReferenceRecipe(JSON.parse(await f.text()));if(canSwitch())openConstruction(incoming,'Imported recipe · '+commodityName(incoming.commodityId),{clearReference:incoming.commodityId!==recipe.commodityId});}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
+$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');const raw=JSON.parse(await f.text());if(!raw.commodityId&&recipe.commodityId)raw.commodityId=recipe.commodityId;const incoming=validateReferenceRecipe(raw);if(canSwitch())openConstruction(incoming,'Imported recipe · '+commodityName(incoming.commodityId),{clearReference:incoming.commodityId!==recipe.commodityId});}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
 $('copy-recipe').onclick=async()=>{try{await navigator.clipboard.writeText($('recipe').value);status('Recipe copied.');}catch{$('recipe').select();status('Select and copy the recipe manually.');}};
 sync();draw();

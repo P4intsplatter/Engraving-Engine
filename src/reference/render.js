@@ -4,6 +4,7 @@ import {lightVector,normalize,surfaceTone} from '../core/surfaces.js';
 import {flowCross} from '../primitives/flow.js';
 import {rng,deriveSeed} from '../core/random.js';
 import {componentPath,bounds} from './geometry.js';
+import {sampleTone} from './tones.js';
 import {validateReferenceRecipe} from './recipe.js';
 const settings={wood:[3.2,.75,.13],iron:[2.7,1.0,.09],cloth:[3.1,.82,.18],stone:[3.2,.8,.25],leather:[3.3,.7,.22],skin:[4.2,.46,.12],gold:[3.7,.64,.35],paper:[4.5,.45,.03]};
 export function referenceTone(c,light){
@@ -30,6 +31,20 @@ export function generateReferenceCommands(recipe,options={}){
   d.fill(p,style.paper);
   const b=bounds(c.points),tone=referenceTone(c,light),[spacing,strength]=settings[c.material],env={style,seed:r.seed,lod};
   d.group(p,()=>{
+   if(c.toneField){
+    const random=rng(deriveSeed(r.seed,c.id+'-reference-tone')),step=Math.max(1.6,2.65*lod/Math.sqrt(style.density)),dots=[];
+    for(let y=b[1];y<b[3];y+=step)for(let x=b[0];x<b[2];x+=step){
+     const xx=x+random()*step,yy=y+random()*step;
+     const u=(xx-b[0])/Math.max(1,b[2]-b[0]),v=(yy-b[1])/Math.max(1,b[3]-b[1]),source=sampleTone(c.toneField,u,v),delta=1/c.toneField.size;
+     // Accent steep local tonal transitions without segmenting the image into color regions.
+     const edge=Math.max(Math.abs(sampleTone(c.toneField,u+delta,v)-sampleTone(c.toneField,u-delta,v)),Math.abs(sampleTone(c.toneField,u,v+delta)-sampleTone(c.toneField,u,v-delta)));
+     const t=clamp((Math.pow(source,.85)-.025)*style.contrast+Math.min(.16,edge*.35)+(c.surface==='flat'?0:(tone(xx,yy)-.5)*.25));
+     const chance=random();
+     if(t>0&&chance<Math.min(1,t*2.4))dots.push([xx,yy,step*(.10+.40*Math.sqrt(t))*clamp(style.weight/.85,.5,1.6)]);
+    }
+    d.dots(dots,style.ink);
+    return;
+   }
    if(c.material!=='gold')flowCross(d,env,c.id,b,tone,{angle:c.angle,spacing,strength,bend:c.surface==='flat'?0:(c.surface==='concave'?-1:1)*c.depth*8,threshold:0,fullTone:.95});
    // Stable stipples: point positions do not depend on light.
    if(['gold','stone','cloth','skin'].includes(c.material)){
