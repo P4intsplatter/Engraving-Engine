@@ -2,11 +2,13 @@ import {EngravingEngine,defaultReferenceRecipe,referenceComponent,profiles,commo
 import {referenceMaterials,validateReferenceRecipe} from '../src/reference/recipe.js';
 import {toolsReference,goldReference} from '../src/reference/presets.js';
 import {componentPath} from '../src/reference/geometry.js';
+import {commodityPath,libraryFilename,latestLocalRecipe,loadLibraryRecipe} from '../src/reference/library.js';
 import {traceRaster} from '../src/reference/trace.js';
 const $=id=>document.getElementById(id),engine=new EngravingEngine(),canvas=$('editor'),ctx=canvas.getContext('2d');
 const raster=document.createElement('canvas');raster.width=raster.height=256;
 let reference=null,recipe=validateReferenceRecipe(toolsReference()),selected=recipe.components[0]?.id??null,ringIndex=-1,vertex=-1,draft=null,drag=null,history=[],sequence=1,result=null,frame=0;
 let batch=new Set(selected?[selected]:[]);
+let baseline=JSON.stringify(recipe),source='Example construction',loading=false;
 const storageKey='engraving-reference-constructions-v1';
 const clone=x=>JSON.parse(JSON.stringify(x)),current=()=>recipe.components.find(c=>c.id===selected),ring=()=>{const c=current();return c?(ringIndex<0?c.points:c.holes[ringIndex]):null;};
 function status(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);}
@@ -15,8 +17,8 @@ function apply(next,message='',select=selected,record=true,reset=false){
  try{const v=validateReferenceRecipe(next);if(record)remember();recipe=v;selected=v.components.some(c=>c.id===select)?select:v.components.at(-1)?.id??null;
   batch=reset?new Set():new Set([...batch].filter(id=>v.components.some(c=>c.id===id)));
   if(selected&&!batch.has(selected)){batch=new Set([selected]);}
-  ringIndex=-1;vertex=-1;draft=null;sync();draw();status(message);}
- catch(e){status(e.message,true);}
+  ringIndex=-1;vertex=-1;draft=null;sync();draw();status(message);return true;}
+ catch(e){status(e.message,true);return false;}
 }
 function mutate(fn,message=''){const next=clone(recipe);try{fn(next);apply(next,message);}catch(e){status(e.message,true);}}
 function newId(){let id;do{id='part-'+sequence++;}while(recipe.components.some(c=>c.id===id));return id;}
@@ -85,7 +87,10 @@ function sync(){
  $('editor-help').textContent=draft?(draft.kind==='hole'?'Drawing cutout':'Drawing component')+' · '+draft.points.length+' vertices. Click the canvas; Finish after 3 or more.':'Select a component, then drag a vertex or edit its coordinate list.';
  $('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;$('trace-contour').disabled=!reference;$('clear-contour').disabled=!(recipe.contours?.length);
  $('contour-info').textContent=(recipe.contours?.length??0)+' exterior paths · ink only, drawn above the interior components.';
- $('commodity-id').value=recipe.commodityId??'';$('construction-title').value=recipe.title??'';
+ $('commodity-id').value=recipe.commodityId??'';$('assign-commodity').value=recipe.commodityId??'';
+ $('commodity-source').textContent=JSON.stringify(recipe)===baseline?source:'Unsaved edits · '+commodityName(recipe.commodityId);
+ $('load-repository').disabled=loading||!recipe.commodityId;$('commodity-id').disabled=loading;
+ refreshSaved(saveKey(recipe));$('construction-title').value=recipe.title??'';
  $('style').value=recipe.style;
  for(const [id,,fallback] of controls){const v=recipe.overrides[id]??profiles[recipe.style][id]??fallback;$(id).value=v;$(id+'-value').value=id.startsWith('light')?v+'°':Number(v).toFixed(2);}
 }
@@ -140,7 +145,7 @@ for(const key of ['material','surface'])$(key).onchange=()=>{
 };
 $('select-all').onclick=()=>{batch=new Set(recipe.components.map(c=>c.id));selected=selected??recipe.components[0]?.id??null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
 $('clear-selection').onclick=()=>{batch.clear();selected=null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
-$('load-preset').onclick=()=>apply($('preset').value==='tools'?toolsReference():$('preset').value==='gold'?goldReference():defaultReferenceRecipe(),'Construction loaded.',null,true,true);
+$('load-preset').onclick=()=>{if(canSwitch())openConstruction($('preset').value==='tools'?toolsReference():$('preset').value==='gold'?goldReference():defaultReferenceRecipe(),'Example construction');};
 $('opacity').oninput=()=>{$('opacity-value').value=$('opacity').value+'%';drawEditor();};
 $('style').onchange=()=>mutate(r=>{r.style=$('style').value;});
 for(const id of ['resolution','view','background'])$(id).onchange=draw;
@@ -192,12 +197,8 @@ $('trace-contour').onclick=()=>{
  }catch(e){status(e.message,true);}
 };
 $('clear-contour').onclick=()=>mutate(r=>{delete r.contours;},'Exterior outlines removed.');
-for(const item of commodityCatalog)$('commodity-id').append(new Option(item.name,item.id));
-$('commodity-id').onchange=()=>{
- const id=$('commodity-id').value;
- mutate(r=>{if(id){r.commodityId=id;if(!r.title)r.title=commodityCatalog.find(c=>c.id===id).name;}else delete r.commodityId;},'Commodity association updated.');
-};
-$('construction-title').onchange=()=>{const title=$('construction-title').value.trim();mutate(r=>{if(title)r.title=title;else delete r.title;},'Construction name updated.');};
+for(const item of commodityCatalog)for(const id of ['commodity-id','assign-commodity'])$(id).append(new Option(item.name,item.id));
+const commodityName=id=>commodityCatalog.find(c=>c.id===id)?.name??'Custom artwork';
 function savedRecipes(){
  const raw=JSON.parse(localStorage.getItem(storageKey)??'[]');
  if(!Array.isArray(raw))throw Error('Saved constructions are invalid. Export your current recipe before clearing storage.');
@@ -206,32 +207,76 @@ function savedRecipes(){
 const saveKey=r=>JSON.stringify([r.commodityId??'',r.title??'']);
 function refreshSaved(key=''){
  try{
-  const saved=savedRecipes();$('saved-construction').replaceChildren(new Option(saved.length?'Choose saved construction':'None saved',''));
-  for(const r of saved)$('saved-construction').append(new Option(r.title+' · '+(commodityCatalog.find(c=>c.id===r.commodityId)?.name??'Custom'),saveKey(r)));
+  const saved=savedRecipes().filter(r=>(r.commodityId??'')===(recipe.commodityId??''));
+  $('saved-construction').replaceChildren(new Option(saved.length?'Choose saved draft':'No browser drafts for this good',''));
+  for(const r of [...saved].reverse())$('saved-construction').append(new Option(r.title,saveKey(r)));
   $('saved-construction').value=key;
+  if(!$('saved-construction').value)$('saved-construction').value='';
  }catch(e){status(e.message,true);}
  const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;
 }
+function storeDraft(r){
+ const saved=savedRecipes(),key=saveKey(r),i=saved.findIndex(x=>saveKey(x)===key);
+ if(i>=0)saved.splice(i,1);else if(saved.length>=100)throw Error('At most 100 named constructions. Export and remove an old recipe first.');
+ saved.push(r);localStorage.setItem(storageKey,JSON.stringify(saved));baseline=JSON.stringify(r);source='Browser draft · '+commodityName(r.commodityId);refreshSaved(key);$('commodity-source').textContent=source;
+}
+function canSwitch(){
+ return JSON.stringify(recipe)===baseline||window.confirm('Open another construction? Current edits are not saved. Undo can restore the geometry, but not the reference image.');
+}
+function openConstruction(next,label,{clearReference=true}={}){
+ if(clearReference)reference=null;
+ source=label;
+ if(apply(next,label,null,true,true)){baseline=JSON.stringify(recipe);$('commodity-source').textContent=source;}
+}
+async function openCommodity(id,repositoryOnly=false){
+ if(loading)return;
+ if(!canSwitch()){$('commodity-id').value=recipe.commodityId??'';return;}
+ loading=true;$('commodity-id').disabled=true;$('load-repository').disabled=true;
+ $('commodity-source').textContent='Looking for '+commodityName(id)+'…';
+ const before=JSON.stringify(recipe);
+ try{
+  if(!repositoryOnly){
+   let local=null;try{local=latestLocalRecipe(savedRecipes(),id);}catch(e){status('Browser drafts unavailable: '+e.message,true);}
+   if(local){openConstruction(local,'Browser draft · '+commodityName(id));return;}
+  }
+  const published=id?await loadLibraryRecipe(id):null;
+  if(JSON.stringify(recipe)!==before)throw Error('Construction changed while loading. Try again.');
+  if(published){openConstruction(published,'Repository path · '+commodityPath(id));return;}
+  if(repositoryOnly){status('No published recipe at '+commodityPath(id)+'. Current construction unchanged.',true);return;}
+  const blank=defaultReferenceRecipe();if(id){blank.commodityId=id;blank.title=commodityName(id);}
+  openConstruction(blank,id?'No saved path · new '+commodityName(id)+' construction':'New custom construction');
+ }catch(e){status(e.message,true);}
+ finally{loading=false;$('commodity-id').disabled=false;$('commodity-id').value=recipe.commodityId??'';$('load-repository').disabled=!recipe.commodityId;$('commodity-source').textContent=JSON.stringify(recipe)===baseline?source:'Unsaved edits · '+commodityName(recipe.commodityId);}
+}
+$('commodity-id').onchange=()=>openCommodity($('commodity-id').value);
+$('load-repository').onclick=()=>openCommodity(recipe.commodityId,true);
+$('assign-commodity').onchange=()=>{
+ const id=$('assign-commodity').value;source='Current artwork · '+commodityName(id);
+ mutate(r=>{if(id){r.commodityId=id;if(!r.title)r.title=commodityName(id);}else delete r.commodityId;},'Current artwork assigned without changing its geometry.');
+};
+$('construction-title').onchange=()=>{const title=$('construction-title').value.trim();mutate(r=>{if(title)r.title=title;else delete r.title;},'Construction name updated.');};
 $('saved-construction').onchange=()=>{const enabled=!!$('saved-construction').value;$('load-saved').disabled=!enabled;$('delete-saved').disabled=!enabled;};
 $('save-construction').onclick=()=>{
- try{
-  const r=validateReferenceRecipe(recipe);if(!r.title)throw Error('Enter a construction name before saving.');
-  const saved=savedRecipes(),key=saveKey(r),i=saved.findIndex(x=>saveKey(x)===key);
-  if(i>=0)saved[i]=r;else{if(saved.length>=100)throw Error('At most 100 named constructions. Export and remove an old recipe first.');saved.push(r);}
-  localStorage.setItem(storageKey,JSON.stringify(saved));refreshSaved(key);status('Saved in this browser: '+r.title+'. Export JSON to back it up.');
- }catch(e){status(e.message,true);}
+ try{const r=validateReferenceRecipe(recipe);if(!r.title)throw Error('Enter a construction name before saving.');storeDraft(r);status('Browser draft saved: '+r.title+'.');}catch(e){status(e.message,true);}
 };
-$('load-saved').onclick=()=>{try{const r=savedRecipes().find(r=>saveKey(r)===$('saved-construction').value);if(r)apply(r,'Saved construction loaded.',null,true,true);}catch(e){status(e.message,true);}};
-$('delete-saved').onclick=()=>{try{const key=$('saved-construction').value;if(!key)return;localStorage.setItem(storageKey,JSON.stringify(savedRecipes().filter(r=>saveKey(r)!==key)));refreshSaved();status('Saved copy removed. Current construction unchanged.');}catch(e){status(e.message,true);}};
-$('new-construction').onclick=()=>{const r=defaultReferenceRecipe();if(recipe.commodityId)r.commodityId=recipe.commodityId;apply(r,'Blank construction started. Undo restores the previous recipe.',null,true,true);};
+$('load-saved').onclick=()=>{try{const r=savedRecipes().find(r=>saveKey(r)===$('saved-construction').value);if(r&&canSwitch())openConstruction(r,'Browser draft · '+commodityName(r.commodityId));}catch(e){status(e.message,true);}};
+$('delete-saved').onclick=()=>{try{const key=$('saved-construction').value;if(!key)return;localStorage.setItem(storageKey,JSON.stringify(savedRecipes().filter(r=>saveKey(r)!==key)));refreshSaved();status('Browser draft removed. Current construction unchanged.');}catch(e){status(e.message,true);}};
+$('new-construction').onclick=()=>{if(!canSwitch())return;const r=defaultReferenceRecipe();if(recipe.commodityId){r.commodityId=recipe.commodityId;r.title=commodityName(r.commodityId);}openConstruction(r,'New blank construction');};
 function filename(ext){
  const slug=(recipe.title??recipe.commodityId??'reference-engraving').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'reference-engraving';
  return slug+'.'+ext;
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export-png').onclick=()=>result?.canvas.toBlob(b=>{if(b)download(b,filename('png'));});
-$('export-recipe').onclick=()=>download(new Blob([JSON.stringify(validateReferenceRecipe(recipe))],{type:'application/json'}),filename('json'));
-$('apply-recipe').onclick=()=>{try{apply(JSON.parse($('recipe').value),'Recipe loaded.',null,true,true);}catch(e){status(e.message,true);}};
-$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');apply(JSON.parse(await f.text()),'Recipe loaded.',null,true,true);}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
+$('export-recipe').onclick=()=>{
+ try{
+  const r=validateReferenceRecipe(recipe);if(!r.components.length&&!r.contours?.length)throw Error('Draw or load a construction before saving a path.');
+  const name=libraryFilename(r);download(new Blob([JSON.stringify(r)],{type:'application/json'}),name);
+  let note='';if(r.title)try{storeDraft(r);}catch(e){note=' Browser draft could not be saved: '+e.message;}
+  status('JSON download started: '+name+'. '+(r.commodityId?'Place it in repository '+commodityPath(r.commodityId)+'.':'Assign a commodity to use a canonical library filename.')+note,!!note);
+ }catch(e){status(e.message,true);}
+};
+$('apply-recipe').onclick=()=>{try{apply(JSON.parse($('recipe').value),'Recipe loaded (unsaved edits).',null,true,true);}catch(e){status(e.message,true);}};
+$('import-recipe').onchange=async()=>{try{const f=$('import-recipe').files[0];if(f){if(f.size>128*1024)throw Error('Recipe must be under 128 KB.');const incoming=validateReferenceRecipe(JSON.parse(await f.text()));if(canSwitch())openConstruction(incoming,'Imported recipe · '+commodityName(incoming.commodityId),{clearReference:incoming.commodityId!==recipe.commodityId});}}catch(e){status(e.message,true);}finally{$('import-recipe').value='';}};
 $('copy-recipe').onclick=async()=>{try{await navigator.clipboard.writeText($('recipe').value);status('Recipe copied.');}catch{$('recipe').select();status('Select and copy the recipe manually.');}};
-refreshSaved();sync();draw();
+sync();draw();

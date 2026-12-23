@@ -8,11 +8,14 @@
   <div class="pane-title"><h2>Reference &amp; construction</h2><label class="file-button">Upload reference<input type="file" id="reference-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label></div>
   <div class="preset-row"><label>Example<select id="preset"><option value="tools">Crossed pick &amp; shovel</option><option value="gold">Placer gold pan</option><option value="blank">Blank construction</option></select></label><button id="load-preset">Load</button></div>
   <div class="construction-details">
-   <label>Commodity<select id="commodity-id"><option value="">Unassigned / custom art</option></select></label>
+   <label>Commodity — open construction<select id="commodity-id"><option value="">Unassigned / custom art</option></select></label>
+   <p id="commodity-source" class="hint" role="status"></p>
+   <label>Assign current art to commodity<select id="assign-commodity"><option value="">Unassigned / custom art</option></select></label>
    <label>Construction name<input id="construction-title" type="text" maxlength="80" placeholder="e.g. Salt Pork — slab"></label>
-   <div class="tool-row"><button id="new-construction">New blank</button><button id="save-construction">Save named recipe</button></div>
-   <div class="preset-row"><label>Saved constructions<select id="saved-construction"><option value="">None saved</option></select></label><button id="load-saved" disabled>Load</button><button id="delete-saved" disabled>Remove</button></div>
-   <p class="hint">Saved in this browser only. Export JSON for a portable backup and commodity review.</p>
+   <div class="tool-row"><button id="new-construction">New blank</button><button id="save-construction">Save browser draft</button></div>
+   <div class="preset-row"><label>Saved browser drafts<select id="saved-construction"><option value="">None saved</option></select></label><button id="load-saved" disabled>Load draft</button><button id="delete-saved" disabled>Remove</button></div>
+   <div class="tool-row"><button id="load-repository" disabled>Load repository path</button></div>
+   <p class="hint">Browser drafts are private to this browser. Save path to library downloads the canonical JSON for your repository data/ folder.</p>
   </div>
   <div class="plate editor-plate"><canvas id="editor" width="512" height="512" aria-label="Editable reference construction. Click to place vertices, drag selected vertices."></canvas></div>
   <label class="range-row">Reference opacity <output id="opacity-value">65%</output><input id="opacity" type="range" min="0" max="100" value="65"></label>
@@ -28,7 +31,7 @@
   <textarea id="points" rows="4" spellcheck="false" aria-label="Selected outline vertices as JSON"></textarea><button id="apply-points">Apply vertices</button>
  </section>
  <section class="studio-pane proof">
-  <div class="pane-title"><h2>Engraving proof</h2><div class="tool-row"><button id="export-png">Export PNG</button><button id="export-recipe">Export recipe</button></div></div>
+  <div class="pane-title"><h2>Engraving proof</h2><div class="tool-row"><button id="export-png">Export PNG</button><button id="export-recipe">Save path to library</button></div></div>
   <div class="plate proof-plate"><div class="mat" id="result"></div></div>
   <div id="metrics" class="hint"></div>
   <div class="proof-settings"><label>Style<select id="style"><option value="copperplate">Fine copperplate</option><option value="newspaper">Newspaper</option><option value="woodcut">Bold woodcut</option></select></label><label>Resolution<select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label><label>View<select id="view"><option value="engraving">Engraving</option><option value="wireframe">Wireframe</option></select></label><label>Background<select id="background"><option value="paper">Antique paper</option><option value="transparent">Transparent</option></select></label></div>

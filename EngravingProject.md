@@ -1,7 +1,7 @@
 # Engraving Engine — Project Specification
 
 **Parent project:** Dust to Dollars  
-**Document version:** 1.5  
+**Document version:** 1.6  
 **Status:** Planning specification; implementation not started  
 **Scope:** Standalone procedural illustration engine for browser-based games
 
@@ -386,11 +386,18 @@ User review identified excessive per-part editing, lack of named construction ma
 
 The new optional recipe fields are additive; previous reference and legacy drawings remain unchanged. Local saved recipes are not automatically production assets. Export and review the recipes as part of the catalog quality gate.
 
+### M3.9 — Commodity path library
+
+- [x] Separate commodity navigation (open most recent browser draft, published canonical JSON, or clearly labeled empty construction) from assigning the currently edited artwork.
+- [x] Canonical root `data/<commodity_id>.json` convention; strict identity/geometry validation and explicit repository-version load. `Save path to library` downloads the canonical filename and saves a named browser draft when available; it does not commit to GitHub.
+- [x] Document reference folder conventions for owner/agent-assisted construction. Prefer clean line art; photos may need interpretation and redrawing. Use rights-cleared source material.
+- [ ] Owner reviews candidates at inventory size. Only approved recipes replace production art through the host resolver; retain original SVGs as fallbacks during migration.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
 
-**Dependency:** M3.5, M3.6, M3.7 and M3.8 geometry/quality gates must pass before work begins.
+**Dependency:** M3.5–M3.9 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.

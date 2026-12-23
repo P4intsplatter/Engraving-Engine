@@ -13,7 +13,7 @@ import {lightVector} from './core/surfaces.js';
 import {renderCanvas} from './renderers/canvas.js';
 export {defaultRecipe,profiles,templates,studyTemplates,lightDefaults,projectedTemplates,shadedTemplates,geometryDefaults,latestVersion,validateRecipe};
 export {defaultReferenceRecipe,referenceComponent,validateReferenceRecipe} from './reference/recipe.js';
-export const ENGINE_VERSION='0.3.8-alpha.1';
+export const ENGINE_VERSION='0.3.9-alpha.1';
 export class EngravingEngine {
   validateRecipe(recipe){return recipe?.schemaVersion===2?validateReferenceRecipe(recipe):validateRecipe(recipe); }
   generateCommands(recipe,options={}){

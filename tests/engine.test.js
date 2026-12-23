@@ -313,3 +313,22 @@ test('gap closing restores one exterior contour around a broken outline',()=>{
  assert.ok(!open.length||Math.abs(area(open[0]))<Math.abs(area(closed[0]))*.5);
  assert.throws(()=>traceRaster(rgba,w,h,{gapClose:4}));
 });
+
+import {commodityPath,libraryFilename,latestLocalRecipe,validateLibraryRecipe,loadLibraryRecipe} from '../src/reference/library.js';
+test('reference library uses stable commodity filenames and latest local drafts',()=>{
+ const base={...toolsReference(),commodityId:'salt_pork',title:'Salt Pork slab'},second={...base,title:'Salt Pork second'};
+ assert.equal(commodityPath('salt_pork'),'data/salt_pork.json');
+ assert.equal(libraryFilename(base),'salt_pork.json');
+ assert.equal(latestLocalRecipe([base,second],'salt_pork'),second);
+ assert.equal(latestLocalRecipe([base],'gold_dust'),null);
+ assert.throws(()=>commodityPath('../private'));
+ assert.throws(()=>validateLibraryRecipe('gold_dust',base));
+ assert.throws(()=>validateLibraryRecipe('salt_pork',{...base,components:[]}));
+});
+test('repository path lookup distinguishes missing file from failed or invalid path',async()=>{
+ const r={...toolsReference(),commodityId:'salt_pork',title:'Salt pork'};
+ assert.deepEqual(await loadLibraryRecipe('salt_pork',async url=>{assert.ok(url.pathname.endsWith('/data/salt_pork.json'));return {ok:true,status:200,json:async()=>r};}),validateReferenceRecipe(r));
+ assert.equal(await loadLibraryRecipe('salt_pork',async()=>({status:404})),null);
+ await assert.rejects(loadLibraryRecipe('salt_pork',async()=>({ok:false,status:503})));
+ await assert.rejects(loadLibraryRecipe('salt_pork',async()=>({ok:true,status:200,json:async()=>({...r,commodityId:'gold_dust'})})));
+});

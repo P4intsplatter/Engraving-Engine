@@ -162,6 +162,7 @@ with sync_playwright() as p:
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).template === 'goods-hard_tack'")
     assert '"templateVersion": 4' in page.locator("#recipe").input_value()
     assert not errors, errors
+    page.on("dialog", lambda dialog: dialog.accept())
     # Reference authoring: no source image is required to reproduce exported art.
     page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "reference-studio.html")
     page.locator("#result canvas").wait_for()
@@ -209,7 +210,7 @@ with sync_playwright() as p:
     original_components=recipe()["components"]
     page.locator("#trace-contour").click()
     assert recipe()["components"] == original_components and len(recipe()["contours"]) == 1
-    page.locator("#commodity-id").select_option("salt_pork")
+    page.locator("#assign-commodity").select_option("salt_pork")
     assert recipe()["commodityId"] == "salt_pork"
     page.locator("#construction-title").fill("Salt Pork slab")
     page.locator("#save-construction").click()
@@ -217,10 +218,34 @@ with sync_playwright() as p:
     assert saved["title"] == "Salt Pork slab"
     with page.expect_download() as info:
         page.locator("#export-recipe").click()
-    assert info.value.suggested_filename == "salt-pork-slab.json"
+    assert info.value.suggested_filename == "salt_pork.json"
     page.reload()
     page.locator("#result canvas").wait_for()
-    page.locator("#saved-construction").select_option(label="Salt Pork slab · Salt Pork")
+    page.locator("#commodity-id").select_option("salt_pork")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'salt_pork'")
+    assert recipe() == saved
+    assert "Browser draft" in page.locator("#commodity-source").inner_text()
+    # A published candidate auto-loads if there is no browser draft.
+    remote = dict(saved, commodityId="gold_dust", title="Published placer gold test")
+    page.route("**/data/gold_dust.json", lambda route: route.fulfill(json=remote))
+    page.locator("#commodity-id").select_option("gold_dust")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'gold_dust'")
+    assert recipe() == remote
+    assert "Repository path" in page.locator("#commodity-source").inner_text()
+    assert page.locator("#trace-contour").is_disabled()
+    # Missing path produces an explicitly labelled blank construction.
+    page.route("**/data/coffee_beans.json", lambda route: route.fulfill(status=404))
+    page.locator("#commodity-id").select_option("coffee_beans")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'coffee_beans'")
+    assert not recipe()["components"] and "No saved path" in page.locator("#commodity-source").inner_text()
+    # Local saved recipe takes priority over the repository path.
+    page.route("**/data/salt_pork.json", lambda route: route.fulfill(json=dict(saved, title="Published pork")))
+    page.locator("#commodity-id").select_option("salt_pork")
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Salt Pork slab'")
+    assert recipe() == saved
+    page.locator("#load-repository").click()
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).title === 'Published pork'")
+    page.locator("#saved-construction").select_option(label="Salt Pork slab")
     page.locator("#load-saved").click()
     assert recipe() == saved
     page.locator("#clear-contour").click()
