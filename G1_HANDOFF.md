@@ -23,3 +23,14 @@ Serve the repo using the existing `python3 -m http.server 8000` (or `py -m http.
 ## Next trial
 
 Generate a single canned-peaches master using the request builder, import and explicitly approve or defer. Record active time, generation attempts, output quality and compressed file sizes. Repeat with cornmeal and hard tack. Address only workflow bottlenecks observed in trial; complete draft re-import and smoke tests before G1 exit. No authorization for additional fees.
+
+
+## G1.1 owner trial refinements
+
+The owner compared ChatGPT and Gemini on canned peaches and cornmeal; neither model consistently won. Gemini peaches were rougher and less mechanically uniform; ChatGPT cornmeal was a more substantive interpretation of the changed sack reference. Do not overfit to a specific provider. Active commodity profile 1.1 adds engraver's economy and rejects mechanical grids, repeated radial hatching and pattern fills while avoiding artificial distress.
+
+The studio now records provider (ChatGPT / Gemini / Other) and optional model/details; these identify provenance and do not change the stylistic prompt. Modes are **Reinterpret** (default), **Restore** (preserve existing engraved marks, repair only defects), **Reimagine** (more composition freedom) and **Use reference directly** (original source bytes become master, no generation prompt). Direct use still requires visual approval and a rights note, and yields a processed derivative rather than changing the original asset.
+
+A separate optional alpha-island cleanup removes only small, distant disconnected components if a clear dominant subject exists. Nearby spill, shadows, diagonal connections and larger or ambiguous fragments are retained for review. Cleanup reports the number of components/pixels removed and can be disabled; it operates only when transparency exists after any exterior removal. This is not an arbitrary background segmentation model or fake-checkerboard remover. Thresholds are conservative, fixed for this initial trial; the original master stays intact. Approval is reset on changes. Profile 1.0 and prior recorded requests remain authoritative for earlier exports.
+
+17 production unit tests pass (nine legacy tests plus eight G1.1 cases); studio syntax checked. Browser smoke remains pending, so review the actual 40/80 px output with both source examples before promoting. No provider API, billing or game deployment. No catalog assets are promoted by these edits.

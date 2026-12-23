@@ -7,16 +7,59 @@ export function rasterFormat(b){
  if(b.length>=12&&String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP')return 'webp';
  throw Error('Choose a PNG, JPEG or WebP image.');
 }
-const fidelityText={faithful:'Preserve the reference silhouette, count, placement and proportions.',interpreted:'Keep its identity and composition, improving form and period-appropriate materials.',creative:'Maintain its identity; allow period-plausible changes in composition and detail.'};
-export function makeRequest({id,name,base,role,fidelity='interpreted',direction='',source,requestId}){
- safeId(id);if(!fidelityText[fidelity]||!source||!requestId||role.parent.profileId!==base.profileId||role.parent.profileVersion!==base.profileVersion)throw Error('Invalid request or incompatible profile');
- const prompt=[`Create ONE original engraving of ${name} (asset ID: ${id}). The attached subject reference defines what to draw; the separate style benchmark defines how to draw it.`,...base.styleClauses,...role.styleClauses,fidelityText[fidelity],`Composition: ${role.framing.composition}. Aspect ratio: ${role.framing.aspectRatio}. Background: ${role.framing.background}. Preserve enclosed highlights and light regions.`,'Avoid:',...base.excludeClauses,...role.excludeClauses,direction.trim()?'Additional artistic direction: '+direction.trim():'','Return a single high-resolution image; no contact sheet.'].filter(Boolean).join('\n\n');
- return {schemaVersion:1,requestId,assetId:id,assetName:name,provider:'ChatGPT (manual)',profile:{id:base.profileId,version:base.profileVersion},role:{id:role.profileId,version:role.profileVersion},fidelity,direction,source,styleReferenceIds:role.styleReferenceIds,prompt};
+export const providers=Object.freeze(['ChatGPT','Gemini','Other']);
+const modeText={
+ restore:'Restore the existing engraving without reinterpreting it: preserve the original composition, engraved marks, text and proportions. Repair only obvious scan/background defects. Do not add decorative details.',
+ reinterpret:'Redraw the subject as an original engraving in the target style. Preserve recognizable identity and essential features, but reconstruct form and markmaking rather than tracing the source.',
+ reimagine:'Maintain the subject identity and period plausibility; allow substantial changes in composition, pose, framing and details to improve recognition and artistic quality.'
+};
+const modeAliases={faithful:'restore',interpreted:'reinterpret',creative:'reimagine'};
+export function makeRequest({id,name,base,role,fidelity='reinterpret',direction='',source,requestId,provider='ChatGPT',model=''}){
+ safeId(id);const mode=Object.hasOwn(modeAliases,fidelity)?modeAliases[fidelity]:fidelity;
+ if((mode!=='direct'&&!Object.hasOwn(modeText,mode))||!source||!requestId||role.parent.profileId!==base.profileId||role.parent.profileVersion!==base.profileVersion)throw Error('Invalid request or incompatible profile');
+ if(mode!=='direct'&&!providers.includes(provider))throw Error('Choose a generation provider');
+ const direct=mode==='direct',restore=mode==='restore';
+ const prompt=direct?'':[
+ restore?`Restore ONE existing engraving of ${name} (asset ID: ${id}). Treat the subject reference as the original artwork.`:`Create ONE engraving of ${name} (asset ID: ${id}). The subject reference defines what to draw; the separate style benchmark defines the desired visual language.`,
+ modeText[mode],
+ ...(restore?['Do not restyle, redraft, or homogenize the existing engraving. Apply the benchmark only to material explicitly requiring restoration.']: [...base.styleClauses,...role.styleClauses]),
+ restore?'Maintain the original framing and enclosed light regions; do not crop or recompose the original artwork.':`Composition: ${role.framing.composition}. Aspect ratio: ${role.framing.aspectRatio}. Background: ${role.framing.background}. Preserve enclosed highlights and light regions.`,
+ ...(restore?[]:['Avoid:',...base.excludeClauses,...role.excludeClauses]),direction.trim()?'Additional artistic direction: '+direction.trim():'',
+ 'Return a single high-resolution image; no contact sheet.'].filter(Boolean).join('\n\n');
+ return {schemaVersion:1,requestId,assetId:id,assetName:name,provider:direct?'Source (no generation)':provider,model:direct?'':String(model).trim(),profile:{id:base.profileId,version:base.profileVersion},role:{id:role.profileId,version:role.profileVersion},fidelity:mode,direction:direct?'':direction,source,styleReferenceIds:direct?[]:role.styleReferenceIds,prompt};
+}
+// Remove only small alpha islands remote from a clear, dominant subject. Nearby
+// components (spill, shadow, disconnected details) are always left alone.
+export function cleanDetached(data,w,h){
+ const n=w*h,seen=new Uint8Array(n),q=new Uint32Array(n),components=[];
+ let total=0;
+ function walk(seed,erase=false){
+  let head=0,tail=0,x0=w,y0=h,x1=-1,y1=-1;
+  const push=p=>{if(erase){if(!data[p*4+3])return;data[p*4+3]=0;}else{if(seen[p]||!data[p*4+3])return;seen[p]=1;}q[tail++]=p;};
+  push(seed);
+  while(head<tail){let p=q[head++],x=p%w,y=Math.floor(p/w);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)push(p+dy*w+dx);
+  }
+  return {seed,area:tail,x0,x1,y0,y1};
+ }
+ for(let p=0;p<n;p++)if(!seen[p]&&data[p*4+3]){let c=walk(p);total+=c.area;components.push(c);if(components.length>20000)return {removedComponents:0,removedPixels:0,warning:'Too many detached islands for safe automatic cleanup; retained for review.'};}
+ if(components.length<2)return {removedComponents:0,removedPixels:0,warning:null};
+ let primary=components.reduce((a,b)=>a.area>b.area?a:b);
+ if(primary.area<total*.65)return {removedComponents:0,removedPixels:0,warning:'No clear dominant subject; detached fragments retained.'};
+ const margin=Math.max(3,Math.round(Math.min(w,h)*.025)),limit=Math.min(1024,Math.max(8,Math.floor(primary.area*.002)));
+ let removedComponents=0,removedPixels=0,retained=0;
+ for(let c of components){if(c===primary)continue;
+  const gapX=Math.max(0,c.x0-primary.x1-1,primary.x0-c.x1-1),gapY=Math.max(0,c.y0-primary.y1-1,primary.y0-c.y1-1);
+  if(Math.max(gapX,gapY)<margin)continue;
+  if(c.area>limit){retained++;continue;}
+  const removed=walk(c.seed,true);removedPixels+=removed.area;removedComponents++;
+ }
+ return {removedComponents,removedPixels,warning:retained?`${retained} distant larger fragment(s) retained for review.`:null};
 }
 const luma=(r,g,b)=>Math.round(.2126*r+.7152*g+.0722*b);
 // Preserve grayscale and actual alpha. Remove only connected near-white exterior on a
 // uniformly light border; never erase enclosed whites. Ambiguous scenes remain opaque.
-export function preparePixels(input,w,h,{removeBackground=true}={}){
+export function preparePixels(input,w,h,{removeBackground=true,removeDebris=true}={}){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>16_000_000||input.length!==w*h*4)throw Error('Invalid image dimensions');
  const data=new Uint8ClampedArray(input),n=w*h,edge=[];
  for(let x=0;x<w;x++){edge.push(x);if(h>1)edge.push((h-1)*w+x)}
@@ -32,20 +75,23 @@ export function preparePixels(input,w,h,{removeBackground=true}={}){
   while(head<tail){let p=queue[head++],x=p%w,y=Math.floor(p/w);if(x>0)push(p-1);if(x<w-1)push(p+1);if(y>0)push(p-w);if(y<h-1)push(p+w);}
   treatment='removed connected near-white exterior';
  }else if(removeBackground)warning='Border is not uniformly light. Backdrop retained; consider regenerating on white or transparent background.';
+ const debris=removeDebris&&data.some((v,i)=>i%4===3&&v===0)?cleanDetached(data,w,h):{removedComponents:0,removedPixels:0,warning:null};
+ if(debris.warning)warning=[warning,debris.warning].filter(Boolean).join(' ');
  let x0=w,y0=h,x1=-1,y1=-1;
  for(let p=0;p<n;p++){let i=p*4,v=luma(data[i],data[i+1],data[i+2]);data[i]=data[i+1]=data[i+2]=v;if(data[i+3]){let x=p%w,y=Math.floor(p/w);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
  if(x1<0)throw Error('No visible foreground. Choose another result or retain its backdrop.');
  if(x0===0||y0===0||x1===w-1||y1===h-1)warning=warning||'Visible pixels touch the source edge. Review possible clipping or leftover backdrop.';
- return {data,bounds:{x:x0,y:y0,width:x1-x0+1,height:y1-y0+1},treatment,warning};
+ return {data,bounds:{x:x0,y:y0,width:x1-x0+1,height:y1-y0+1},treatment,warning,debris};
 }
 export function fitRect(bounds,w,h,padding=6){
  if(![bounds.width,bounds.height,w,h].every(v=>Number.isFinite(v)&&v>0)||!Number.isFinite(padding)||padding<0||padding*2>=Math.min(w,h))throw Error('Invalid framing');
  let s=Math.min((w-2*padding)/bounds.width,(h-2*padding)/bounds.height),width=Math.max(1,Math.round(bounds.width*s)),height=Math.max(1,Math.round(bounds.height*s));return {x:Math.floor((w-width)/2),y:Math.floor((h-height)/2),width,height};
 }
-export function exportPlan({request,approved,rightsNote,masterExt,masterSha,masterWidth,masterHeight,derivativeSha,treatment,warning,removeBackground}){
+export function exportPlan({request,approved,rightsNote,masterExt,masterSha,masterWidth,masterHeight,derivativeSha,treatment,warning,removeBackground,removeDebris,debris}){
  if(!approved||!rightsNote.trim())throw Error('Approval and source rights note required');
  const id=safeId(request.assetId);if(!rasterTypes[masterExt]||! /^[0-9a-f]{64}$/.test(masterSha)||! /^[0-9a-f]{64}$/.test(derivativeSha))throw Error('Invalid file identity');
- return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,sourceRights: rightsNote.trim(),review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:'g1.0',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,treatment,padding:6}};
+ if(request.fidelity==='direct'&&request.source.sha256!==masterSha)throw Error('Direct-use master must match source bytes');
+ return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,model:request.model||'',sourceRights: rightsNote.trim(),review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:'g1.1',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,removeDebris,debris,treatment,padding:6}};
 }
 // ZIP store (no compression): local-file headers and central directory, ASCII safe paths.
 const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
