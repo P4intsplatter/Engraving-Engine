@@ -1,0 +1,247 @@
+[
+  {
+    "id": "canned_peaches",
+    "width": 325,
+    "height": 435,
+    "commands": 8639,
+    "bytes": {
+      "source": 267990,
+      "grayPNG": 194091,
+      "losslessWebP": 91432,
+      "binaryPNG": 8347,
+      "svg": 182124,
+      "svgGzip": 68961,
+      "packed": 48609,
+      "packedGzip": 22480,
+      "commandsJson": 215260
+    },
+    "ms": {
+      "grayPng": 10.39,
+      "webp": 7.48,
+      "svg": 25.72,
+      "packed": 36.08
+    },
+    "metrics": [
+      {
+        "size": "40x40",
+        "sourceVsTrace": {
+          "meanAbsLuma": 9.79,
+          "inkIoU": 78
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 3.33,
+          "inkIoU": 94.5
+        }
+      },
+      {
+        "size": "80x80",
+        "sourceVsTrace": {
+          "meanAbsLuma": 10.67,
+          "inkIoU": 83.3
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 4.76,
+          "inkIoU": 91.5
+        }
+      },
+      {
+        "size": "325x435",
+        "sourceVsTrace": {
+          "meanAbsLuma": 20.81,
+          "inkIoU": 85.9
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 13.49,
+          "inkIoU": 90.5
+        }
+      }
+    ],
+    "game": {
+      "width": 80,
+      "height": 80,
+      "png": 9999,
+      "webp": 3568
+    }
+  },
+  {
+    "id": "cornmeal",
+    "width": 465,
+    "height": 456,
+    "commands": 12212,
+    "bytes": {
+      "source": 376526,
+      "grayPNG": 273112,
+      "losslessWebP": 127828,
+      "binaryPNG": 12374,
+      "svg": 278685,
+      "svgGzip": 107574,
+      "packed": 70682,
+      "packedGzip": 38704,
+      "commandsJson": 325846
+    },
+    "ms": {
+      "grayPng": 16.58,
+      "webp": 7.88,
+      "svg": 40.97,
+      "packed": 46.64
+    },
+    "metrics": [
+      {
+        "size": "40x40",
+        "sourceVsTrace": {
+          "meanAbsLuma": 12.09,
+          "inkIoU": 80.8
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 3.91,
+          "inkIoU": 96.6
+        }
+      },
+      {
+        "size": "80x80",
+        "sourceVsTrace": {
+          "meanAbsLuma": 13.26,
+          "inkIoU": 79.3
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 5.06,
+          "inkIoU": 93.6
+        }
+      },
+      {
+        "size": "465x456",
+        "sourceVsTrace": {
+          "meanAbsLuma": 20.84,
+          "inkIoU": 85.7
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 11.55,
+          "inkIoU": 90.6
+        }
+      }
+    ],
+    "game": {
+      "width": 80,
+      "height": 80,
+      "png": 11558,
+      "webp": 4218
+    }
+  },
+  {
+    "id": "range_cattle",
+    "width": 790,
+    "height": 560,
+    "commands": 13798,
+    "bytes": {
+      "source": 653925,
+      "grayPNG": 459122,
+      "losslessWebP": 220428,
+      "binaryPNG": 20577,
+      "svg": 319448,
+      "svgGzip": 124250,
+      "packed": 80961,
+      "packedGzip": 43171,
+      "commandsJson": 372801
+    },
+    "ms": {
+      "grayPng": 11.88,
+      "webp": 9.28,
+      "svg": 38.9,
+      "packed": 55.56
+    },
+    "metrics": [
+      {
+        "size": "40x40",
+        "sourceVsTrace": {
+          "meanAbsLuma": 6.37,
+          "inkIoU": 87.3
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 1.35,
+          "inkIoU": 97.6
+        }
+      },
+      {
+        "size": "80x80",
+        "sourceVsTrace": {
+          "meanAbsLuma": 6.86,
+          "inkIoU": 88
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 1.96,
+          "inkIoU": 96.9
+        }
+      },
+      {
+        "size": "790x560",
+        "sourceVsTrace": {
+          "meanAbsLuma": 15.02,
+          "inkIoU": 89.4
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 8.52,
+          "inkIoU": 92.3
+        }
+      }
+    ],
+    "game": {
+      "width": 80,
+      "height": 80,
+      "png": 8063,
+      "webp": 3082
+    }
+  },
+  {
+    "id": "town",
+    "width": 1672,
+    "height": 941,
+    "commands": 143739,
+    "bytes": {
+      "source": 3849714,
+      "grayPNG": 2594415,
+      "losslessWebP": 1205450,
+      "binaryPNG": 106840,
+      "svg": 3284729,
+      "svgGzip": 1146993,
+      "packed": 804456,
+      "packedGzip": 313954,
+      "commandsJson": 3837813
+    },
+    "ms": {
+      "grayPng": 55.77,
+      "webp": 35.74,
+      "svg": 548.15,
+      "packed": 707.51
+    },
+    "metrics": [
+      {
+        "size": "512x288",
+        "sourceVsTrace": {
+          "meanAbsLuma": 28.25,
+          "inkIoU": 67.9
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 9.63,
+          "inkIoU": 89.4
+        }
+      },
+      {
+        "size": "1672x941",
+        "sourceVsTrace": {
+          "meanAbsLuma": 36.44,
+          "inkIoU": 74.7
+        },
+        "maskVsTrace": {
+          "meanAbsLuma": 15.24,
+          "inkIoU": 87.1
+        }
+      }
+    ],
+    "game": {
+      "width": 512,
+      "height": 288,
+      "png": 250581,
+      "webp": 113864
+    }
+  }
+]

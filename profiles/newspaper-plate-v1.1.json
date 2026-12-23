@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "profileId": "newspaper-plate",
+  "profileVersion": "1.1",
+  "parent": {
+    "profileId": "d2d-1870s",
+    "profileVersion": "1.0"
+  },
+  "status": "owner-approved aesthetic; production raster only",
+  "name": "Illustrated newspaper wood engraving",
+  "intendedUses": [
+    "town views",
+    "landscapes",
+    "events",
+    "livestock scenes",
+    "wagons",
+    "buildings",
+    "narrative plates",
+    "primary larger player-facing artwork"
+  ],
+  "styleClauses": [
+    "Create an editorial wood engraving in the visual tradition of American illustrated newspapers of the 1870s. More detailed and compositionally rich than the inventory treatment, but visibly the same artistic family.",
+    "Use confident contours and varied tapered engraved strokes, finer intermediate hatching, crosshatching in deeper shadows, and purposeful solid blacks and lit paper.",
+    "Build coherent depth, perspective and atmosphere with mark direction, density, foreground emphasis and selective distant simplification. Use credible anatomy and structure.",
+    "Show an intentional scene with setting, incidental historically plausible details and a clear focal subject; use richer linework where the larger display size supports it.",
+    "Prioritize strong narrative readability over polished academic or agricultural-plate illustration. Avoid excessive isolated catalog framing unless requested.",
+    "Allocate detail according to narrative importance rather than object complexity. Reserve deepest darks and finest marks for meaningfully active foreground subjects; architecture, distant figures and street surfaces recede with quieter marks and varied lost edges.",
+    "Engraver's economy: loosely staggered groups of short and long hatch runs, slightly asynchronous starts, spacing, density and local angle; allow breaks, unmarked intervals and unresolved passages. Imply materials with representative marks; do not render every board or ground surface uniformly.",
+    "Keep natural tonal range and selective dark anchors. Avoid excessive high contrast, flattened thresholded midtones, uniform coarse texture or an overall washed-out scene."
+  ],
+  "excludeClauses": [
+    "No separate agricultural aesthetic, overly polished botanical or livestock plate treatment, decorative frame or artificial aged-paper texture.",
+    "No modern objects, impossible construction, gratuitous text or generic repeated backgrounds.",
+    "No mechanically synchronized strokes, all-over repeating grain, arbitrary distress noise, overemphasized signage or contrast boost that erases the midtone hierarchy."
+  ],
+  "framing": {
+    "composition": "scene or editorial vignette; intentional focal point and meaningful context",
+    "aspectRatio": "match scene and UI slot; landscape default for scene",
+    "background": "clean paper-negative-space or contextual scene, not forced transparency",
+    "padding": "safe scene margins"
+  },
+  "outputs": {
+    "master": "native resolution; preserve original",
+    "production": "Raster only. Preserve grayscale masters, derive lossless or visually qualified compressed raster at host slot size; no SVG/vector or binary ink threshold conversion for newspaper plates.",
+    "reviewSizesPx": [
+      256,
+      512
+    ],
+    "reviewAtActualHostSize": true
+  },
+  "styleReferenceIds": [
+    "g0-newspaper-03"
+  ],
+  "reviewCriteria": [
+    "Recognizable focal subject and scene hierarchy",
+    "Plausible period detail and spatial structure",
+    "Detail is richer than commodity art without losing contrast",
+    "Coherence with shared D2D ink language",
+    "No baked-in paper discoloration"
+  ],
+  "notes": "G0 benchmark 03 approved as direction after selective-detail and engraver's-economy iterations. Compiler test demonstrated lost midtone atmosphere; do not vectorize newspaper scenes. Exact host size review and rights verification remain separate production gates."
+}

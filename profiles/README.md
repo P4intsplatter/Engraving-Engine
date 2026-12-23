@@ -8,7 +8,7 @@ These records encode the owner-approved art direction from G0, 2026-12-23. They 
 | --- | --- | --- |
 | [d2d-1870s.json](d2d-1870s.json) | Shared historical ink language | Approved direction |
 | [commodity-inventory.json](commodity-inventory.json) | Isolated goods and small icons | G0 sheet aesthetic approved; individual assets pending |
-| [newspaper-plate.json](newspaper-plate.json) | Primary larger player-facing art | Direction approved; visual prototype pending |
+| [newspaper-plate-v1.1.json](newspaper-plate-v1.1.json) | Primary larger player-facing art | Aesthetic approved; raster only; actual host review pending |
 | [fine-line-portrait.json](fine-line-portrait.json) | Selected character portraits | Reserved; proof pending |
 
 ## Manual prompt assembly (G0 / G1)
@@ -23,3 +23,5 @@ Select the role based on output purpose, not merely subject. A wagon can be a sm
 No generation provider or API integration is required. The manual route uses normal ChatGPT generation/import and existing account limits. These profile files do not perform generation, post-processing or approval.
 
 See [G0 evidence and remaining gates](../benchmarks/g0/README.md). Before adding source/reference images, establish rights and permission to distribute.
+
+The previous [newspaper 1.0 record](newspaper-plate.json) is preserved for provenance. Current 1.1 includes engraver's economy and forbids vectorization of newspaper plates. Do not apply a blanket contrast boost or hard threshold.
