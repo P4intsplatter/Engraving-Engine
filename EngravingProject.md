@@ -2,7 +2,7 @@
 
 **Parent project:** Dust to Dollars (D2D)  
 **Document version:** 2.0  
-**Status:** Approved direction requested by project owner; new production workflow is planned, not implemented.  
+**Status:** G0 artistic direction approved; G1 initial commodity workflow implemented for owner trial, not production deployment.  
 **Scope:** Standalone, reference-to-engraving asset production studio, with a preserved procedural illustration engine for useful dynamic art.  
 **Implementation baseline:** 0.3.11-alpha.1 / Sprint 3.11.  
 **Supersedes:** [Project specification 1.7](EngravingProject-v1.7.md), which remains the historical record and technical reference for existing procedural work.
@@ -138,7 +138,7 @@ Style is a versioned artistic contract, not an arbitrary per-image prompt. Keep 
 | Livestock / organic | Anatomically credible silhouettes, contour lines that express volume and texture; preserve subject count and stance; background only for plate use |
 | Buildings / machinery / wagons | Coherent perspective, historically plausible proportions and materials, structural clarity, no impossible attachments |
 | Portrait | Identity, age, facial structure, plausible clothing; restrained facial stipple and hatching; likeness only when authorized |
-| Newspaper / scene / landscape | Deliberate depth, scenery and composition; finer linework allowed; no forced transparent icon framing |
+| Newspaper / scene / landscape | Deliberate depth, selective contrast, interrupted/asynchronous hatch groups and implied detail; preserve raster tones, no vectorization or forced transparent icon framing |
 
 **Owner decision (G0, 2026-12-23):** preserve the approved moderately bold Victorian trade-catalog commodity aesthetic, use more detailed illustrated-newspaper wood engraving for the majority of larger player-facing artwork, and reserve fine-line engraving for selected portraits (e.g. poker characters and prospective NPCs). There is no separate agricultural style. Asset types select a role by intended use, not merely subject. See the [v1.0 profile records](profiles/README.md) and [G0 benchmark evidence](benchmarks/g0/README.md). Commodity aesthetic is approved, not individual production files; large newspaper and portrait visual proofs remain pending. Implement the commodity production loop first. Exact ink color, paper presentation, line weight and reference set are owner-approved decisions, not fixed by an AI provider.
 
@@ -284,4 +284,8 @@ Human review checklist: subject identity/count/orientation, plausible material/p
 - Rights-clear any reference, output and bundled font/ornament before public distribution. Do not store private source data or account credentials. The public GitHub repository is an explicit distribution destination, not temporary storage for all inputs.
 - At each milestone record version, actual implementation, proof images, owner actions/time, generation attempts, size/performance measurements, regression results, known defects, approved/deferred assets, cost and next task.
 
-**Immediate next action:** Continue G0 — the commodity style sheet and profile direction are approved; generate separate masters, review inventory-scale derivatives, establish a larger newspaper proof, and document actual results. See [G0 remaining gates](benchmarks/g0/README.md). Then build G1's manual-assisted vertical slice. No authentication or paid provider work until the workflow is proven and the owner explicitly authorizes it.
+**Immediate next action:** Trial [G1 Engraving Studio](engraving-studio.html) with an individual canned-peaches master. Continue the carried-forward G0 production checks in this workflow. See [G0 evidence](benchmarks/g0/README.md) and [G1 handoff](G1_HANDOFF.md). No authentication or paid provider work until the workflow is proven and the owner explicitly authorizes it.
+
+### G0/G1 decision addendum
+
+Owner-approved newspaper style profile 1.1 emphasizes selective narrative detail and engraver's economy, including intentionally asynchronous, interrupted groups of marks. Preserve newspaper-level scene artwork as grayscale raster; do not apply vector conversion or binary thresholding (the [compiler comparison](benchmarks/g0/README.md) demonstrated loss of important tonal detail). Do not make stronger contrast the universal default. Commodity vector compilation is exploratory only. The initial production UI implements commodity request/import, local gentle grayscale preparation, 40/80/256 px review, explicit approval and rights note, and ZIP export. It is not a complete G1 exit: durable draft re-import, browser smoke test, owner trial, and production library promotion remain pending. No provider integration or paid invocation.

@@ -30,8 +30,18 @@
 - [x] Encode the direction in versioned role profile records.
 - [ ] Make separate commodity masters (start with canned peaches, cornmeal and hard tack); differentiate coffee from cornmeal before approval.
 - [ ] Compare actual 40px/80px inventory-scale results, including alpha and composition, and obtain approval or explicit deferral.
-- [ ] Generate and review a representative larger newspaper plate, e.g. a town view or narrative freight scene; compare against commodity benchmark and actual intended display size.
+- [x] Generate and review a representative newspaper plate (three iterations). Owner approved iteration 3 as artistic direction; actual host-size review remains pending.
 - [ ] Record individual generation attempt counts, active time, end-to-end time, processed file size, and review outcomes; the single sheet is not a per-asset productivity measurement.
 - [ ] Verify relevant source rights before promoting art.
 
-This is a partially completed G0 style proof, not G0 completion, a G1 studio implementation, or a game integration change.
+Owner directed moving into G1 after the compiler trial, retaining the remaining production review and measurements as G1 owner-trial gates. No individual production asset has been promoted. See below.
+
+## Newspaper and compiler decision (2026-12-23)
+
+[Approved newspaper direction, iteration 3](newspaper-03.png) (1672 × 941 PNG, 3,849,714 bytes, SHA-256 `5f90d7fcefc516f87e09f32a7277a1997bd1118f4d4ee4ed3f8783e2e613cae1`). Generated in ChatGPT; model unspecified. Revisions focused on narrative priority, selective contrast and engraver's economy (staggered stroke groups, breaks, implied texture, intentional omission). It is a style reference, not a shipped town asset.
+
+[Compiler measurements](compiler-results.json): one fixed 60% brightness threshold followed by outline tracing and packed vector commands. The commodity samples were sheet crops; the town was iteration 3. The four compressed packed streams were 22.0, 37.8, 42.2 and 306.6 KiB; the 80px commodity WebPs were 3.5, 4.1 and 3.0 KiB, and the 512 × 288 town WebP 111.2 KiB. The single threshold sacrificed tonal information, especially the town's middle distance. These are not losslessly equivalent representations; no runtime browser speed was measured. The experimental compiler is not a production requirement.
+
+**Owner decision:** contrast and fine/coarse detail need care; do not vectorize newspaper-level scenes. Preserve grayscale/raster master and derivative. Commodity vectorization remains optional and experimental, not part of G1. Avoid automatic hard thresholds and contrast boosts.
+
+Proceed to G1 manual-assisted production trial; pending G0 inventory-size asset approvals, rights, active time and generation attempt measurements are explicitly carried forward, not silently marked complete.

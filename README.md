@@ -8,10 +8,14 @@ The primary goal is now a streamlined reference-to-engraving production workflow
 
 The [versioned D2D profiles](profiles/README.md) define one visual family: moderately bold Victorian trade-catalog engraving for inventory goods, more detailed newspaper wood engraving for larger player-facing art, and reserved fine-line portraits. The [first benchmark sheet](benchmarks/g0/benchmark-01.png) has an owner-approved commodity aesthetic. See [G0 evidence and open gates](benchmarks/g0/README.md); individual commodity and newspaper proofs are still pending.
 
-## New roadmap (planned, not implemented)
+## Production Studio — G1 initial slice
+
+Open [Engraving Studio](engraving-studio.html) after starting the existing static HTTP server. Select a commodity, use a reference, prepare the prompt, generate manually in ChatGPT, import the candidate, review 40/80 px, and export an approved ZIP. Grayscale is preserved with no forced contrast or hard threshold. No AI connection or automatic repository writes. See [G1 handoff](G1_HANDOFF.md).
+
+## Roadmap
 
 - **G0:** prove the aesthetic and manual ChatGPT-assisted workflow on a few representative references.
-- **G1:** implement a small production studio with request builder, image import, local post-processing, actual-size previews, approval and export.
+- **G1:** initial manual-assisted commodity studio implemented for owner trial; remaining acceptance checks pending.
 - **G2:** review all 20 commodity IDs; promote approved images and preserve existing fallbacks.
 - **G3 (optional):** investigate a documented subscription-backed integration; consider official API/local providers only with explicit approval. The manual route remains supported.
 - **G4:** expand the approved asset library as the game needs it.
@@ -102,6 +106,6 @@ Optional browser smoke test: `python tests/browser-smoke.py` with Python Playwri
 
 ## Current next step
 
-Continue **G0** in [EngravingProject.md](EngravingProject.md): use the approved style direction to generate individual commodity masters (starting with canned peaches, cornmeal and hard tack) and compare at actual inventory display size. Create a larger newspaper illustration proof. Implement the manual-assisted production vertical slice in G1 only once the proof is reviewed. The legacy commodity quality gate and M4–M7 expansion roadmap are suspended as prerequisites for the new production workflow.
+Trial **G1** in [Engraving Studio](engraving-studio.html) with canned peaches, then cornmeal and hard tack. The approved newspaper proof is raster-only; remaining production review and measurements carry forward from G0. The initial G1 slice is ready for owner review; do not promote assets until approved. The legacy commodity quality gate and M4–M7 expansion roadmap are suspended as prerequisites for the new production workflow.
 
 Historical procedural benchmarks remain available: [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp), [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions), [Sprint 3 handoff](SPRINT_03.md), [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp), [geometry handoff](SPRINT_035.md), [barrel shading proof](benchmarks/barrel-shading.webp), [shading handoff](SPRINT_035_SHADING.md), and [Sprint 3.6 commodity review](SPRINT_036.md).

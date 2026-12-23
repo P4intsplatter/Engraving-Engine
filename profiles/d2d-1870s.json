@@ -28,9 +28,9 @@
     },
     {
       "id": "newspaper-plate",
-      "version": "1.0",
-      "path": "newspaper-plate.json",
-      "status": "approved direction; visual proof pending"
+      "version": "1.1",
+      "path": "newspaper-plate-v1.1.json",
+      "status": "approved aesthetic; raster only"
     },
     {
       "id": "fine-line-portrait",
