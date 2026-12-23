@@ -1,5 +1,5 @@
-# Engraving Engine — Sprint 3.10: shaded-reference tracing (commodity quality gate)
-Version 0.3.10-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Sprint 3.11: composable tracing and precision editing (commodity quality gate)
+Version 0.3.11-alpha.1 · Standalone Dust to Dollars subsystem.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -14,11 +14,13 @@ Select one of the 20 production commodities, four specimens, or a surface/materi
 Open [Reference Studio](reference-studio.html). Choose an asset, upload a reference, trace or edit the construction, then Save path to library or Clear. The asset selector opens the latest locally saved draft first, otherwise the canonical repository path, otherwise a blank construction. Save downloads `data/<commodity_id>.json` by filename and saves a local draft. Move the JSON into the root data folder and commit it; the webpage cannot write to GitHub directly. Clear affects the current construction, not saved files. JSON import and repository reload remain under Recipe JSON.
 
 ### Reference tracing
+- **Trace action: Add layer** is the default. Trace shaded artwork first, then use Trace line art or Trace silhouette to add editable, ink-only components above it. These outlines do not erase the stippling. Switch individual components to Outline only or Shaded / material in Layer type. Choose Replace construction explicitly to retrace from scratch.
+- **Move object:** drag a component or multi-selected group inside the construction window. Cutouts and captured tones travel with it; one Undo edit restores the operation. **2.5× zoom:** magnify around a selected vertex or component, use Pan to reposition the view, then Edit points to adjust vertices. Zoom/pan never change the recipe.
 - **Trace shaded artwork:** for colored illustrations, photos on a uniform background, or artwork with light/shadow. Background-distance segmentation finds the exterior independently of luminance, then captures a compact, quantized tonal control mesh per form. Seeded stipple density and size reproduce highlights/shadows and accent tonal transitions. Background tolerance controls how close to the border color a pixel may be; lower values retain pale edges. Tone detail controls mesh resolution. Line density, contrast and weight tune the ink. Select components and choose Use material shading to drop captured tones.
 - **Trace line art:** detects enclosed regions from thresholded line drawings. **Trace silhouette:** detects external outline using the existing threshold. Outline settings allow gap closing and independent outline strokes.
 - Manually correct vertices, cutouts and layers, select multiple components to assign materials/surfaces. Basic SVG including local inline gradient definitions is supported; scripts and external references remain disallowed.
 
-Reference recipes remain code-generated, with numeric geometry and optional compact 4-bit tone control fields rather than embedded source images. Tone fields approximate the fixed reference lighting and are not inferred 3D materials; similar-colored object/background boundaries and fine details may require editing. Old recipes render unchanged. The new optional `toneField` is supported only by the newer engine. Existing SVG fallbacks remain in place pending owner approval.
+Reference recipes remain code-generated, with numeric geometry and optional compact 4-bit tone control fields rather than embedded source images. Tone fields approximate the fixed reference lighting and are not inferred 3D materials; similar-colored object/background boundaries and fine details may require editing. Old recipes render unchanged. The optional `toneField` and `inkOnly` fields require a supporting engine version. Existing SVG fallbacks remain in place pending owner approval.
 
 ## Source
 - `src/reference/`: polygon validation, local raster tracing, material-aware shallow relief engraving and authored presets.

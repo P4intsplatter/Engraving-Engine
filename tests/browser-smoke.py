@@ -208,6 +208,7 @@ with sync_playwright() as p:
     page.locator("#trace-silhouette").click()
     assert len(recipe()["components"]) == 1
     assert len(recipe()["components"][0]["points"]) >= 4
+    page.locator("#trace-action").select_option("replace")
     page.locator("#trace-regions").click()
     assert len(recipe()["components"]) == 1
     page.locator("#material").select_option("wood")
@@ -280,6 +281,39 @@ with sync_playwright() as p:
     page.locator("#finish").click()
     assert len(recipe()["components"]) == 1
     previous=recipe()
+    # Drag an entire selected object, then undo in one step.
+    def drag_editor(x1,y1,x2,y2):
+        editor.scroll_into_view_if_needed()
+        b=editor.bounding_box()
+        page.mouse.move(b["x"]+x1*b["width"]/256,b["y"]+y1*b["height"]/256)
+        page.mouse.down()
+        page.mouse.move(b["x"]+x2*b["width"]/256,b["y"]+y2*b["height"]/256,steps=8)
+        page.mouse.up()
+    page.locator("#move-object").click()
+    drag_editor(120,120,140,150)
+    moved=recipe()
+    for old,new in zip(previous["components"][0]["points"],moved["components"][0]["points"]):
+        assert abs(new[0]-old[0]-20)<1 and abs(new[1]-old[1]-30)<1
+    page.locator("#undo").click()
+    assert recipe()==previous
+    # Zoom around the selection, pan, and drag a vertex at the magnified scale.
+    page.locator("#edit-points").click()
+    page.locator("#zoom-editor").click()
+    assert page.locator("#zoom-editor").get_attribute("aria-pressed")=="true"
+    assert recipe()==previous
+    page.locator("#pan-editor").click()
+    drag_editor(128,128,208,208)
+    assert recipe()==previous
+    page.locator("#edit-points").click()
+    # Zoom center ~120, origin ~68.8, panned origin ~36.8; vertex (60,60) => (58,58).
+    drag_editor(58,58,83,78)
+    edited=recipe()
+    assert edited!=previous
+    assert abs(edited["components"][0]["points"][0][0]-70)<2
+    assert abs(edited["components"][0]["points"][0][1]-68)<2
+    page.locator("#undo").click()
+    assert recipe()==previous
+    page.locator("#zoom-editor").click()
     page.locator("#recipe").fill('{"schemaVersion":2,"source":"unwanted"}')
     page.locator("#apply-recipe").click()
     assert page.locator("#status").evaluate("(el)=>el.classList.contains('error')")
@@ -293,11 +327,34 @@ with sync_playwright() as p:
     shaded_svg=b'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><defs><linearGradient id="g"><stop offset="0" stop-color="#e7d2a8"/><stop offset="1" stop-color="#534238"/></linearGradient></defs><rect x="30" y="10" width="60" height="100" rx="5" fill="url(#g)" stroke="#ad9c85"/><rect x="31" y="30" width="58" height="60" fill="#fffdf9"/><circle cx="60" cy="60" r="18" fill="url(#g)"/></svg>'
     page.locator("#reference-file").set_input_files({"name":"shaded.svg","mimeType":"image/svg+xml","buffer":shaded_svg})
     page.wait_for_function("!document.querySelector('#trace-shaded').disabled")
+    page.locator("#trace-action").select_option("add")
     page.locator("#trace-shaded").click()
     shaded=recipe()
     assert len(shaded["components"]) == 1
     assert len(set(shaded["components"][0]["toneField"]["values"])) > 5
     assert shaded["components"][0]["toneField"]["size"] == 40
+    # New trace from independent line art layers on the existing stipple.
+    page.locator("#reference-file").set_input_files({"name":"outline.svg","mimeType":"image/svg+xml","buffer":svg})
+    page.wait_for_function("document.querySelector('#status').textContent.includes('Reference loaded')")
+    page.locator("#trace-regions").click()
+    layered=recipe()
+    assert len(layered["components"])==2
+    assert layered["components"][0]==shaded["components"][0]
+    assert layered["components"][1]["inkOnly"] is True
+    page.locator("#trace-silhouette").click()
+    layered2=recipe()
+    assert len(layered2["components"])==3
+    assert layered2["components"][:2]==layered["components"]
+    assert layered2["components"][2]["inkOnly"] is True
+    assert len(set(c["id"] for c in layered2["components"]))==3
+    page.locator("#undo").click()
+    assert recipe()==layered
+    page.locator("#layer-type").select_option("filled")
+    assert "inkOnly" not in recipe()["components"][1]
+    page.locator("#undo").click()
+    assert recipe()==layered
+    page.locator("#undo").click()
+    assert recipe()==shaded
     with page.expect_download() as info:
         page.locator("#export-recipe").click()
     assert info.value.suggested_filename == "canned_peaches.json"

@@ -362,3 +362,28 @@ test('canonical lookup falls back to an existing legacy export filename',async()
  assert.deepEqual(await loadLibraryRecipe('salt_pork',async url=>{calls.push(url.pathname.split('/').at(-1));return calls.length===1?{status:404}:{ok:true,status:200,json:async()=>r};}),validateReferenceRecipe(r));
  assert.deepEqual(calls,['salt_pork.json','salt-pork.json']);
 });
+
+import {translateComponents} from '../src/reference/geometry.js';
+test('ink-only overlay preserves underlying stippling and adds only a stroke',()=>{
+ const tone={size:24,values:'8'.repeat(576)};
+ const base=defaultReferenceRecipe([referenceComponent('base','Stipple',[[20,20],[220,20],[220,220],[20,220]],{toneField:tone})]);
+ const outline=referenceComponent('ink','Detail',[[60,60],[180,60],[180,180],[60,180]],{inkOnly:true});
+ const a=e.generateCommands(base),b=e.generateCommands({...base,components:[...base.components,outline]});
+ assert.deepEqual(b.commands.slice(0,-1),a.commands);
+ assert.equal(b.commands.at(-1).op,'stroke');
+ assert.equal(b.recipe.components[1].inkOnly,true);
+ assert.throws(()=>e.validateRecipe({...base,components:[{...outline,inkOnly:'true'}]}));
+});
+test('component translation moves cutouts and tone together and clamps group uniformly',()=>{
+ const tone={size:24,values:'8'.repeat(576)};
+ const a=referenceComponent('a','Pan',[[20,20],[100,20],[100,100],[20,100]],{holes:[[[40,40],[60,40],[60,60],[40,60]]],toneField:tone});
+ const b=referenceComponent('b','Outline',[[180,150],[240,150],[240,200],[180,200]],{inkOnly:true});
+ const moved=translateComponents([a,b],100,-100);
+ assert.deepEqual(moved[0].points[0],[36,0]);
+ assert.deepEqual(moved[0].holes[0][0],[56,20]);
+ assert.deepEqual(moved[1].points[1],[256,130]);
+ assert.deepEqual(moved[0].toneField,tone);
+ assert.equal(moved[1].inkOnly,true);
+ assert.deepEqual(a.points[0],[20,20]);
+ assert.deepEqual(e.validateRecipe(defaultReferenceRecipe(moved)).components,moved);
+});

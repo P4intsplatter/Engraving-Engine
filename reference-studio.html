@@ -11,9 +11,11 @@
    <div class="tool-row"><button id="export-recipe" class="primary-action">Save path to library</button><button id="new-construction">Clear</button></div>
    <p id="commodity-source" class="hint" role="status"></p>
   </div>
+  <div class="tool-row editor-tools" aria-label="Construction tools"><button id="edit-points" aria-pressed="true">Edit points</button><button id="move-object" aria-pressed="false">Move object</button><button id="zoom-editor" aria-pressed="false">2.5× zoom</button><button id="pan-editor" aria-pressed="false" disabled>Pan</button></div>
   <div class="plate editor-plate"><canvas id="editor" width="512" height="512" aria-label="Editable reference construction. Click to place vertices, drag selected vertices."></canvas></div>
   <label class="range-row">Reference opacity <output id="opacity-value">65%</output><input id="opacity" type="range" min="0" max="100" value="65"></label>
   <div class="tool-row"><button id="trace-shaded" class="primary-action" disabled>Trace shaded artwork</button><button id="trace-regions" disabled>Trace line art</button><button id="trace-silhouette" disabled>Trace silhouette</button></div>
+  <label>Trace action<select id="trace-action"><option value="add" selected>Add layer</option><option value="replace">Replace construction</option></select></label>
   <div class="trace-settings"><label>Background tolerance <output id="tone-sensitivity-value">10</output><input id="tone-sensitivity" type="range" min="2" max="60" value="10"></label><label>Tone detail<select id="tone-detail"><option value="24">Coarse</option><option value="40" selected>Fine</option><option value="48">Very fine</option></select></label></div>
   <details class="advanced"><summary>Outline settings</summary>
    <div class="trace-settings"><label>Line art threshold<input id="threshold" type="range" min="40" max="230" value="145"></label><label>Simplification<select id="simplify"><option value=".65">Fine</option><option value="1.2" selected>Balanced</option><option value="2.5">Coarse</option></select></label></div>
@@ -45,6 +47,7 @@
   <hr><h2>Selected surface</h2><p id="batch-help" class="hint"></p>
   <div id="component-fields">
    <label>Name<input id="component-name" type="text" maxlength="60"></label>
+   <label>Layer type<select id="layer-type"><option value="" disabled>Mixed</option><option value="filled">Shaded / material</option><option value="outline">Outline only</option></select></label>
    <label>Material<select id="material"></select></label><button id="remove-tone" disabled>Use material shading</button>
    <label>Surface<select id="surface"><option value="" disabled>Mixed — choose a surface</option><option value="flat">Flat</option><option value="convex">Convex</option><option value="concave">Concave</option><option value="cylinder">Cylindrical relief</option></select></label>
    <label>Relief depth <output id="depth-value"></output><input id="depth" type="range" min="0" max="1" step=".05"></label>

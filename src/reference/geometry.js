@@ -28,3 +28,15 @@ export function componentPath(c){
  return [path(oriented(c.points,true)),...c.holes.map(h=>path(oriented(h,false)))].join(' ');
 }
 export const oval=(cx,cy,rx,ry,n=40)=>Array.from({length:n},(_,i)=>[cx+rx*Math.cos(i*2*Math.PI/n),cy+ry*Math.sin(i*2*Math.PI/n)]);
+
+// One clamped translation for a selection, including all cutouts. Tone fields
+// use local component coordinates, so they travel with their geometry.
+export function translateComponents(components,dx,dy){
+ if(!components.length)return [];
+ const [x0,y0,x1,y1]=bounds(components.flatMap(c=>c.points));
+ const round=v=>Math.round(v*100)/100;
+ dx=round(Math.max(-x0,Math.min(256-x1,dx)));
+ dy=round(Math.max(-y0,Math.min(256-y1,dy)));
+ const shift=ps=>ps.map(([x,y])=>[round(x+dx),round(y+dy)]);
+ return components.map(c=>({...c,points:shift(c.points),holes:c.holes.map(shift)}));
+}

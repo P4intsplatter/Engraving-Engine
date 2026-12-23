@@ -28,6 +28,7 @@ export function generateReferenceCommands(recipe,options={}){
   if(o.view==='wireframe'){
    d.stroke(p,style.ink,1);continue;
   }
+  if(c.inkOnly){d.stroke(p,style.ink,style.weight*1.35);continue;}
   d.fill(p,style.paper);
   const b=bounds(c.points),tone=referenceTone(c,light),[spacing,strength]=settings[c.material],env={style,seed:r.seed,lod};
   d.group(p,()=>{

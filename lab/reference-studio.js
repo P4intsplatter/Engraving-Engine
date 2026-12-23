@@ -1,12 +1,13 @@
 import {EngravingEngine,defaultReferenceRecipe,referenceComponent,profiles,commodityCatalog} from '../src/engine.js';
 import {referenceMaterials,validateReferenceRecipe} from '../src/reference/recipe.js';
-import {componentPath} from '../src/reference/geometry.js';
+import {componentPath,bounds,translateComponents} from '../src/reference/geometry.js';
 import {commodityPath,libraryFilename,latestLocalRecipe,loadLibraryRecipe} from '../src/reference/library.js';
 import {traceShadedRaster} from '../src/reference/tones.js';
 import {traceRaster} from '../src/reference/trace.js';
 const $=id=>document.getElementById(id),engine=new EngravingEngine(),canvas=$('editor'),ctx=canvas.getContext('2d');
 const raster=document.createElement('canvas');raster.width=raster.height=256;
 let reference=null,recipe=validateReferenceRecipe(defaultReferenceRecipe()),selected=recipe.components[0]?.id??null,ringIndex=-1,vertex=-1,draft=null,drag=null,history=[],sequence=1,result=null,frame=0;
+let zoom=1,origin=[0,0],editorMode='vertices';
 let batch=new Set(selected?[selected]:[]);
 let baseline=JSON.stringify(recipe),source='New path',loading=false;
 const storageKey='engraving-reference-constructions-v1';
@@ -23,21 +24,22 @@ function apply(next,message='',select=selected,record=true,reset=false){
 function mutate(fn,message=''){const next=clone(recipe);try{fn(next);apply(next,message);}catch(e){status(e.message,true);}}
 function newId(){let id;do{id='part-'+sequence++;}while(recipe.components.some(c=>c.id===id));return id;}
 function drawEditor(){
- ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,256,256);ctx.fillStyle='#f5efdf';ctx.fillRect(0,0,256,256);
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,512,512);ctx.fillStyle='#f5efdf';ctx.fillRect(0,0,512,512);
+ ctx.setTransform(2*zoom,0,0,2*zoom,-2*zoom*origin[0],-2*zoom*origin[1]);
  if(reference){ctx.globalAlpha=Number($('opacity').value)/100;ctx.drawImage(reference,0,0,256,256);ctx.globalAlpha=1;}
  for(const c of recipe.components){
   const active=batch.has(c.id),p=new Path2D(componentPath(c));
-  ctx.fillStyle=active?'rgba(66,111,131,.18)':'rgba(74,83,58,.08)';ctx.fill(p);
-  ctx.strokeStyle=active?'#356c82':'#777763';ctx.lineWidth=active?1.35:.75;ctx.stroke(p);
+  ctx.fillStyle=active?'rgba(66,111,131,.18)':'rgba(74,83,58,.08)';if(!c.inkOnly)ctx.fill(p);
+  ctx.strokeStyle=active?'#356c82':'#777763';ctx.lineWidth=(active?1.35:.75)/zoom;ctx.stroke(p);
  }
  for(const points of recipe.contours??[]){
   ctx.strokeStyle='#a16d38';ctx.lineWidth=1.5;ctx.setLineDash([4,2]);ctx.stroke(new Path2D(componentPath({points,holes:[]})));ctx.setLineDash([]);
  }
- const ps=batch.size===1?ring():null;
- if(ps)for(let i=0;i<ps.length;i++){const [x,y]=ps[i];ctx.fillStyle=i===vertex?'#bd674b':'#fffaf0';ctx.strokeStyle='#356c82';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ const ps=batch.size===1&&editorMode==='vertices'?ring():null;
+ if(ps)for(let i=0;i<ps.length;i++){const [x,y]=ps[i];ctx.fillStyle=i===vertex?'#bd674b':'#fffaf0';ctx.strokeStyle='#356c82';ctx.lineWidth=1/zoom;ctx.beginPath();ctx.arc(x,y,2.1/zoom,0,Math.PI*2);ctx.fill();ctx.stroke();}
  if(draft?.points.length){
-  ctx.beginPath();draft.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle='#b75c3f';ctx.lineWidth=1.4;ctx.stroke();
-  for(const [x,y] of draft.points){ctx.fillStyle='#b75c3f';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+  ctx.beginPath();draft.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle='#b75c3f';ctx.lineWidth=1.4/zoom;ctx.stroke();
+  for(const [x,y] of draft.points){ctx.fillStyle='#b75c3f';ctx.beginPath();ctx.arc(x,y,2/zoom,0,Math.PI*2);ctx.fill();}
  }
 }
 function draw(){
@@ -58,7 +60,7 @@ function sync(){
    if(check.checked){batch.add(c.id);selected=c.id;}else{batch.delete(c.id);if(selected===c.id)selected=[...batch].at(-1)??null;}
    ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();
   });
-  s.textContent=c.name;m.textContent=c.toneField?'stippling':c.material;b.append(s,m);b.setAttribute('aria-pressed',String(batch.has(c.id)));b.classList.toggle('primary',c.id===selected);b.dataset.component=c.id;
+  s.textContent=c.name;m.textContent=c.inkOnly?'outline':c.toneField?'stippling':c.material;b.append(s,m);b.setAttribute('aria-pressed',String(batch.has(c.id)));b.classList.toggle('primary',c.id===selected);b.dataset.component=c.id;
   b.addEventListener('click',()=>{selected=c.id;batch=new Set([c.id]);ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();});
   row.append(check,b);return row;
  }));
@@ -68,7 +70,8 @@ function sync(){
  $('clear-selection').disabled=!batch.size;
  const c=current(),idx=recipe.components.indexOf(c),single=!!c&&batch.size===1,parts=recipe.components.filter(c=>batch.has(c.id));
  $('batch-help').textContent=batch.size>1?'Editing '+batch.size+' selected components.':'';
- $('remove-tone').disabled=!parts.some(p=>p.toneField);
+ $('remove-tone').disabled=!parts.some(p=>p.toneField&&!p.inkOnly);
+ $('layer-type').disabled=!parts.length;$('layer-type').value=parts.length&&parts.every(p=>!!p.inkOnly===!!parts[0].inkOnly)?(parts[0].inkOnly?'outline':'filled'):'';
  for(const id of ['component-name','depth','angle','ring','apply-points','points','draw-hole','delete-component'])$(id).disabled=!single;
  for(const id of ['material','surface'])$(id).disabled=!parts.length;
  $('move-down').disabled=!single||idx<=0;$('move-up').disabled=!single||idx===recipe.components.length-1;
@@ -85,7 +88,9 @@ function sync(){
  $('draw-component').disabled=!!draft||recipe.components.length>=32;$('draw-hole').disabled=!!draft||!single||c.holes.length>=8;
  $('draw-component').classList.toggle('drawing-active',draft?.kind==='component');$('draw-hole').classList.toggle('drawing-active',draft?.kind==='hole');
  $('editor-help').classList.toggle('drawing-active',!!draft);
- $('editor-help').textContent=draft?(draft.kind==='hole'?'Drawing cutout':'Drawing component')+' · '+draft.points.length+' vertices. Click the canvas; Finish after 3 or more.':'Select a component, then drag a vertex or edit its coordinate list.';
+ $('editor-help').textContent=draft?(draft.kind==='hole'?'Drawing cutout':'Drawing component')+' · '+draft.points.length+' vertices. Click the canvas; Finish after 3 or more.':editorMode==='move'?'Drag a selected component or group to move it.':editorMode==='pan'?'Drag the view to inspect another area.':'Select a component, then drag a vertex or edit its coordinate list.';
+ for(const [id,mode] of [['edit-points','vertices'],['move-object','move'],['pan-editor','pan']]){$(id).setAttribute('aria-pressed',String(editorMode===mode));$(id).disabled=!!draft||(mode==='pan'&&zoom===1);}
+ $('zoom-editor').setAttribute('aria-pressed',String(zoom>1));canvas.dataset.mode=draft?'vertices':editorMode;
  $('trace-shaded').disabled=!reference;$('trace-silhouette').disabled=!reference;$('trace-regions').disabled=!reference;$('trace-contour').disabled=!reference;$('clear-contour').disabled=!(recipe.contours?.length);
  $('contour-info').textContent=(recipe.contours?.length??0)+' exterior paths';
  $('commodity-id').value=recipe.commodityId??'';
@@ -103,27 +108,63 @@ for(const [id,label,fallback,min,max,step] of controls){
  inp.addEventListener('input',()=>{$(id+'-value').value=id.startsWith('light')?inp.value+'°':Number(inp.value).toFixed(2);recipe.overrides[id]=Number(inp.value);queue();});
  inp.addEventListener('change',()=>{recipe=validateReferenceRecipe(recipe);});
 }
-function position(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top].map((v,i)=>Math.round(Math.max(0,Math.min(256,v/(i?b.height:b.width)*256))*100)/100);}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function screenPoint(e){const b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*256/b.width,(e.clientY-b.top)*256/b.height];}
+function position(e){return screenPoint(e).map((v,i)=>Math.round(clamp(origin[i]+v/zoom,0,256)*100)/100);}
+function setOrigin(p){origin=p.map(v=>clamp(v,0,256-256/zoom));}
+function setMode(mode){if(drag||draft)return;editorMode=mode;vertex=-1;sync();drawEditor();}
+$('edit-points').onclick=()=>setMode('vertices');
+$('move-object').onclick=()=>setMode('move');
+$('pan-editor').onclick=()=>setMode('pan');
+$('zoom-editor').onclick=()=>{
+ if(drag)return;
+ if(zoom>1){zoom=1;origin=[0,0];if(editorMode==='pan')editorMode='vertices';}
+ else{
+  const parts=recipe.components.filter(c=>batch.has(c.id)),b=parts.length?bounds(parts.flatMap(c=>c.points)):[0,0,256,256];
+  const center=vertex>=0&&ring()?.[vertex]?ring()[vertex]:[(b[0]+b[2])/2,(b[1]+b[3])/2];
+  zoom=2.5;setOrigin(center.map(v=>v-128/zoom));
+ }
+ sync();drawEditor();
+};
+function capture(e,d){drag={...d,pointer:e.pointerId};canvas.setPointerCapture(e.pointerId);canvas.dataset.dragging='true';}
 canvas.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0)return;
  const p=position(e);
  if(draft){if(draft.points.length<128){draft.points.push(p);sync();drawEditor();}return;}
+ if(editorMode==='pan'){capture(e,{kind:'pan',start:screenPoint(e),origin:[...origin]});return;}
  const ps=batch.size===1?ring():null;
- const i=ps?ps.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<5):-1;
- if(i>=0){vertex=i;drag={old:clone(recipe),pointer:e.pointerId};canvas.setPointerCapture(e.pointerId);sync();drawEditor();}
- else{
-  const hit=[...recipe.components].reverse().find(c=>ctx.isPointInPath(new Path2D(componentPath(c)),p[0]*2,p[1]*2));
-  if(hit){selected=hit.id;batch=new Set([hit.id]);ringIndex=-1;vertex=-1;sync();drawEditor();}
+ const i=editorMode==='vertices'&&ps?ps.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<5/zoom):-1;
+ if(i>=0){vertex=i;capture(e,{kind:'vertex',old:clone(recipe)});sync();drawEditor();return;}
+ const screen=screenPoint(e),hits=[...recipe.components].reverse().filter(c=>ctx.isPointInPath(new Path2D(componentPath(c)),screen[0]*2,screen[1]*2));
+ const hit=editorMode==='move'?(hits.find(c=>batch.has(c.id))??hits[0]):hits[0];
+ if(hit){
+  if(editorMode!=='move'||!batch.has(hit.id)){selected=hit.id;batch=new Set([hit.id]);ringIndex=-1;}
+  vertex=-1;
+  if(editorMode==='move')capture(e,{kind:'move',old:clone(recipe),start:p,ids:new Set(batch)});
+  sync();drawEditor();
  }
 });
-canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pointer){ring()[vertex]=position(e);drawEditor();}});
-function endDrag(cancel=false){
- if(!drag)return;const old=drag.old;drag=null;
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ if(drag.kind==='pan'){const p=screenPoint(e);setOrigin(drag.origin.map((v,i)=>v-(p[i]-drag.start[i])/zoom));}
+ else if(drag.kind==='vertex')ring()[vertex]=position(e);
+ else{
+  const p=position(e),moved=new Map(translateComponents(drag.old.components.filter(c=>drag.ids.has(c.id)),p[0]-drag.start[0],p[1]-drag.start[1]).map(c=>[c.id,c]));
+  recipe.components=drag.old.components.map(c=>moved.get(c.id)??c);
+ }
+ drawEditor();
+});
+function endDrag(e,cancel=false){
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const action=drag;drag=null;canvas.dataset.dragging='false';
+ if(action.kind==='pan'){if(cancel)origin=action.origin;drawEditor();return;}
+ const old=action.old;
  if(cancel){recipe=old;sync();drawEditor();return;}
- try{recipe=validateReferenceRecipe(recipe);remember(old);sync();draw();status('Vertex updated.');}catch(e){recipe=old;sync();draw();status(e.message,true);}
+ try{recipe=validateReferenceRecipe(recipe);if(JSON.stringify(recipe)!==JSON.stringify(old))remember(old);sync();draw();status(action.kind==='move'?'Selection moved.':'Vertex updated.');}catch(e){recipe=old;sync();draw();status(e.message,true);}
 }
-canvas.addEventListener('pointerup',()=>endDrag());canvas.addEventListener('pointercancel',()=>endDrag(true));
-$('draw-component').onclick=()=>{draft={kind:'component',points:[]};vertex=-1;sync();drawEditor();};
-$('draw-hole').onclick=()=>{if(current()){draft={kind:'hole',points:[]};vertex=-1;sync();drawEditor();}};
+canvas.addEventListener('pointerup',e=>endDrag(e));canvas.addEventListener('pointercancel',e=>endDrag(e,true));
+$('draw-component').onclick=()=>{editorMode='vertices';draft={kind:'component',points:[]};vertex=-1;sync();drawEditor();};
+$('draw-hole').onclick=()=>{if(current()){editorMode='vertices';draft={kind:'hole',points:[]};vertex=-1;sync();drawEditor();}};
 $('undo-point').onclick=()=>{draft?.points.pop();sync();drawEditor();};
 $('cancel').onclick=()=>{draft=null;sync();drawEditor();};
 $('finish').onclick=()=>{
@@ -144,6 +185,7 @@ for(const key of ['material','surface'])$(key).onchange=()=>{
  const value=$(key).value;if(!value)return;
  mutate(r=>{for(const c of r.components)if(batch.has(c.id))c[key]=value;},key+' set on '+batch.size+' component(s).');
 };
+$('layer-type').onchange=()=>mutate(r=>{for(const c of r.components)if(batch.has(c.id)){if($('layer-type').value==='outline')c.inkOnly=true;else delete c.inkOnly;}},'Layer type updated.');
 $('select-all').onclick=()=>{batch=new Set(recipe.components.map(c=>c.id));selected=selected??recipe.components[0]?.id??null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
 $('clear-selection').onclick=()=>{batch.clear();selected=null;ringIndex=-1;vertex=-1;draft=null;sync();drawEditor();};
 $('opacity').oninput=()=>{$('opacity-value').value=$('opacity').value+'%';drawEditor();};
@@ -178,13 +220,18 @@ $('reference-file').onchange=async()=>{
   sync();drawEditor();status('Reference loaded locally. Trace or draw components over it.');
  }catch(e){status(e.message,true);}finally{$('reference-file').value='';}
 };
+function traceId(prefix,i){return $('trace-action').value==='replace'||!recipe.components.length?prefix+'-'+(i+1):newId();}
+function addTrace(parts,message){
+ const next=clone(recipe);if($('trace-action').value==='replace'){next.components=[];delete next.contours;}
+ next.components.push(...parts);apply(next,message,parts[0].id,true,true);
+}
 function trace(mode){
  if(!reference)return;
  try{
   const data=raster.getContext('2d').getImageData(0,0,256,256).data,ps=traceRaster(data,256,256,{threshold:Number($('threshold').value),tolerance:Number($('simplify').value),mode});
   if(!ps.length)throw Error('No closed regions found. Adjust the threshold or trace manually.');
-  const next=clone(recipe);next.components=ps.map((p,i)=>referenceComponent('trace-'+(i+1),'Traced region '+(i+1),p,{material:'iron'}));
-  apply(next,ps.length+' editable regions traced.',next.components[0].id,true,true);
+  const outline=$('trace-action').value==='add'&&(recipe.components.length>0||recipe.contours?.length>0);
+  addTrace(ps.map((p,i)=>referenceComponent(traceId('trace',i),(outline?'Outline ':'Traced region ')+(i+1),p,{material:'iron',...(outline?{inkOnly:true}:{})})),ps.length+' editable '+(outline?'outline layer(s)':'region(s)')+' traced.');
  }catch(e){status(e.message,true);}
 }
 $('trace-silhouette').onclick=()=>trace('silhouette');$('trace-regions').onclick=()=>trace('regions');
@@ -216,6 +263,7 @@ function canSwitch(){
 }
 function openConstruction(next,label,{clearReference=true}={}){
  if(clearReference)reference=null;
+ zoom=1;origin=[0,0];editorMode='vertices';
  source=label;
  if(apply(next,label,null,true,true)){baseline=JSON.stringify(recipe);$('commodity-source').textContent=source;}
 }
@@ -252,9 +300,7 @@ $('trace-shaded').onclick=()=>{
   const data=raster.getContext('2d').getImageData(0,0,256,256).data;
   const parts=traceShadedRaster(data,256,256,{sensitivity:Number($('tone-sensitivity').value),detail:Number($('tone-detail').value),tolerance:Number($('simplify').value),gapClose:Number($('contour-gap').value)});
   if(!parts.length)throw Error('No object detected. Lower background tolerance.');
-  const next=clone(recipe);delete next.contours;
-  next.components=parts.map((p,i)=>referenceComponent('shade-'+(i+1),'Shaded form '+(i+1),p.points,{material:'paper',surface:'flat',toneField:p.toneField}));
-  apply(next,parts.length+' shaded form(s) traced.',next.components[0].id,true,true);
+  addTrace(parts.map((p,i)=>referenceComponent(traceId('shade',i),'Shaded form '+(i+1),p.points,{material:'paper',surface:'flat',toneField:p.toneField})),parts.length+' shaded layer(s) traced.');
  }catch(e){status(e.message,true);}
 };
 $('remove-tone').onclick=()=>mutate(r=>{for(const c of r.components)if(batch.has(c.id))delete c.toneField;},'Material shading applied.');

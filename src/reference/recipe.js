@@ -32,7 +32,7 @@ export function validateReferenceRecipe(r){
  if(!Array.isArray(r.components)||r.components.length>32)throw Error('At most 32 components allowed.');
  const ids=new Set();let vertexCount=0,toneCells=0;
  const components=r.components.map(c=>{
-  object(c,['id','name','points','holes','material','surface','depth','angle','toneField'],'component');
+  object(c,['id','name','points','holes','material','surface','depth','angle','toneField','inkOnly'],'component');
   if(typeof c.id!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(c.id)||ids.has(c.id))throw Error('Invalid or duplicate component ID.');
   ids.add(c.id);if(typeof c.name!=='string'||!c.name.trim()||c.name.length>60)throw Error('Invalid component name.');
   if(!referenceMaterials.includes(c.material)||!referenceSurfaces.includes(c.surface))throw Error('Invalid material or surface.');
@@ -44,8 +44,9 @@ export function validateReferenceRecipe(r){
    for(let j=0;j<i;j++)if(ringsIntersect(h,holes[j])||inside(h[0],holes[j])||inside(holes[j][0],h))throw Error('Cutouts must not overlap.');
   }
   vertexCount+=points.length+holes.reduce((n,h)=>n+h.length,0);
+  if(Object.hasOwn(c,'inkOnly')&&typeof c.inkOnly!=='boolean')throw Error('Invalid outline layer flag.');
   const tone=Object.hasOwn(c,'toneField')?validateToneField(c.toneField):null;if(tone)toneCells+=tone.size*tone.size;
-  return {id:c.id,name:c.name.trim(),points,holes,material:c.material,surface:c.surface,depth:num(c.depth,0,1,'depth'),angle:num(c.angle,-180,180,'angle'),...(tone?{toneField:tone}:{})};
+  return {id:c.id,name:c.name.trim(),points,holes,material:c.material,surface:c.surface,depth:num(c.depth,0,1,'depth'),angle:num(c.angle,-180,180,'angle'),...(tone?{toneField:tone}:{}),...(c.inkOnly?{inkOnly:true}:{})};
  });
  const extra={};
  if(Object.hasOwn(r,'title')){

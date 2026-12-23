@@ -400,11 +400,18 @@ The new optional recipe fields are additive; previous reference and legacy drawi
 - [x] Simplify the studio to one asset selector, upload/trace/edit, save or clear. Advanced geometry and JSON controls remain collapsible.
 - [ ] Review colored references at inventory size; flat source tones are not rotatable 3D geometry. Low-contrast boundaries may need manual correction.
 
+### M3.11 — Composable reference layers and precision editing
+
+- [x] Add traced stipple, line-art and silhouette layers non-destructively; outline-only layers render ink without paper fill or hatching.
+- [x] Move a whole selected component or group, including cutouts and captured tone, with one undoable translation.
+- [x] Add 2.5× editor zoom, panning and zoom-aware vertex hit testing; keep saved coordinates and actual proof unchanged by view navigation.
+- [ ] Owner validates layered canned peaches and reused weighing-pan geometry against references.
+
 ### M4 — Modular illustration families
 
 **Purpose:** Generate related structures using reusable components.
 
-**Dependency:** M3.5–M3.10 geometry/quality gates must pass before work begins.
+**Dependency:** M3.5–M3.11 geometry/quality gates must pass before work begins.
 
 **Implementation**
 - Buildings: walls, roofs, doors, windows, foundations, chimneys, porches, storefronts, signs.
