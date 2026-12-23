@@ -1,5 +1,24 @@
-# Engraving Engine — Sprint 3.11: composable tracing and precision editing (commodity quality gate)
-Version 0.3.11-alpha.1 · Standalone Dust to Dollars subsystem.
+# Engraving Engine — Dust to Dollars Asset Production
+
+**Project specification 2.0 (new direction); current software 0.3.11-alpha.1 (Sprint 3.11).**
+
+The primary goal is now a streamlined reference-to-engraving production workflow: supply a reference image, use a persistent D2D historical style profile and a generative artist to interpret it, automatically prepare the result, approve it, and export game-ready files. The existing procedural engine and Reference Studio remain available and unchanged, particularly for dynamic artwork where procedural rendering is useful.
+
+## New roadmap (planned, not implemented)
+
+- **G0:** prove the aesthetic and manual ChatGPT-assisted workflow on a few representative references.
+- **G1:** implement a small production studio with request builder, image import, local post-processing, actual-size previews, approval and export.
+- **G2:** review all 20 commodity IDs; promote approved images and preserve existing fallbacks.
+- **G3 (optional):** investigate a documented subscription-backed integration; consider official API/local providers only with explicit approval. The manual route remains supported.
+- **G4:** expand the approved asset library as the game needs it.
+
+Start by using the owner's existing ChatGPT account through its normal image-generation features and manually importing the selected image. The app will not directly call ChatGPT in the MVP; API billing is separate, and any direct integration requires eligibility and authorization. No additional paid service, authentication implementation, or runtime AI dependency is required for the initial workflow.
+
+See the [version 2.0 project specification](EngravingProject.md) for the authoritative architecture, style profile, acceptance gates, cost policy, and asset lifecycle. The [archived version 1.7 specification](EngravingProject-v1.7.md) retains the original procedural roadmap and technical decisions.
+
+## Existing procedural implementation
+
+The following sections document what is currently implemented. This is the existing Sprint 3.11 lab and reference editor, not the proposed G1 production studio. All established commands and integrations remain available.
 
 ## Run
 Clone or download this repository, open a terminal in its root, and run:
@@ -77,5 +96,8 @@ Existing `ART.good(id)` callers can remain unchanged. Unsupported IDs and render
 Run `npm test` or `node --test tests/engine.test.js` (Node 22+ recommended). No npm install needed.
 Optional browser smoke test: `python tests/browser-smoke.py` with Python Playwright and a working Chromium, while the server runs. CI installs the browser separately from the runtime and runs on pushes to main, PRs, and manual dispatch. Optional visual audits: `node tests/sprint3-audit.mjs` (current), `node tests/sprint2-audit.mjs` and `node tests/visual-audit.mjs` (legacy) with Sharp available as a development-only dependency. The shipped engine and lab do not use Sharp or Playwright. See SPRINT_03.md for test results and limitations.
 
-## Next step
-Review the [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp) and the [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions). See EngravingProject.md for the roadmap and SPRINT_03.md for this handoff. See [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp) and [handoff](SPRINT_035.md). See the [barrel shading proof](benchmarks/barrel-shading.webp) and [shading handoff](SPRINT_035_SHADING.md). See [Sprint 3.6 commodity review](SPRINT_036.md). Candidate visual acceptance remains the gate before modular buildings and vehicles.
+## Current next step
+
+Begin **G0** in [EngravingProject.md](EngravingProject.md): establish the first D2D engraving profile and compare ChatGPT-assisted reference transformations (starting with canned peaches, cornmeal and a barrel) at actual inventory display size. Implement the manual-assisted production vertical slice in G1 only once the proof is reviewed. The legacy commodity quality gate and M4–M7 expansion roadmap are suspended as prerequisites for the new production workflow.
+
+Historical procedural benchmarks remain available: [production commodity sheet](benchmarks/sprint3/commodity-sheet.webp), [CI runs](https://github.com/P4intsplatter/Engraving-Engine/actions), [Sprint 3 handoff](SPRINT_03.md), [Sprint 3.5 geometry comparison](benchmarks/sprint35-geometry.webp), [geometry handoff](SPRINT_035.md), [barrel shading proof](benchmarks/barrel-shading.webp), [shading handoff](SPRINT_035_SHADING.md), and [Sprint 3.6 commodity review](SPRINT_036.md).
