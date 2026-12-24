@@ -4,3 +4,10 @@ benchmarks/lab*.png
 benchmarks/sprint2/*.png
 benchmarks/sprint3/*.png
 benchmarks/browser-metrics.json
+
+# Local smoke evidence; retain curated benchmark images.
+benchmarks/barrel-shading-metrics.json
+
+# Batch archives and imported masters belong in the owner's private archive.
+engraving-batch-*.zip
+/assets/masters/

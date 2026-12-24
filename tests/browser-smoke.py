@@ -3,8 +3,13 @@ Start the static server on port 8000 (or set ENGRAVING_URL).
 """
 import os
 import json
+import hashlib
+import struct
+import zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+BASE = os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/").rstrip("/") + "/"
 with sync_playwright() as p:
     kwargs = {"headless": True}
     if os.getenv("CHROMIUM_EXECUTABLE"):
@@ -13,7 +18,106 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width":1280,"height":1000}, accept_downloads=True)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/"))
+    # Primary production landing, including Pages project-relative paths.
+    studio = browser.new_page(viewport={"width":1280,"height":1000}, accept_downloads=True)
+    studio.on("pageerror", lambda exc: errors.append(str(exc)))
+    studio.goto(BASE)
+    studio.wait_for_url(BASE + "engraving-studio.html")
+    studio.wait_for_function("document.querySelector('#asset').options.length === 42")
+    studio.wait_for_function("document.querySelector('#sourcePreview').naturalWidth > 0")
+    assert studio.locator('#asset').input_value() == 'canned_peaches'
+    studio.get_by_role("link", name="Procedural lab", exact=True).click()
+    studio.wait_for_url(BASE + "procedural-lab.html")
+    studio.locator("#preview canvas").wait_for()
+    studio.get_by_role("link", name="Engraving Studio", exact=True).click()
+    studio.wait_for_url(BASE + "engraving-studio.html")
+    studio.wait_for_function("document.querySelector('#asset').options.length === 42")
+    studio.get_by_role("link", name="Reference Studio", exact=True).click()
+    studio.wait_for_url(BASE + "reference-studio.html")
+    studio.locator("#result canvas").wait_for()
+    studio.get_by_role("link", name="Engraving Studio", exact=True).click()
+    studio.wait_for_url(BASE + "engraving-studio.html")
+    studio.wait_for_function("document.querySelector('#asset').options.length === 42")
+    for title,path in [("Procedural gallery","catalog-review.html"),("Inventory preview","integration-demo.html")]:
+        studio.get_by_role("link", name=title, exact=True).click()
+        studio.wait_for_url(BASE + path)
+        studio.get_by_role("link", name="Engraving Studio", exact=True).click()
+        studio.wait_for_url(BASE + "engraving-studio.html")
+        studio.wait_for_function("document.querySelector('#asset').options.length === 42")
+    benchmark = studio.evaluate("""async () => {
+        const r = await fetch('benchmarks/g0/benchmark-01.png');
+        if (!r.ok) throw Error('Benchmark unavailable');
+        const b = await createImageBitmap(await r.blob());
+        const size = [b.width,b.height]; b.close(); return size;
+    }""")
+    assert min(benchmark) > 0
+    refs = studio.evaluate("async () => (await import('./src/production/catalog.js')).referencePaths")
+    for asset,path in refs.items():
+        studio.locator("#asset").select_option(asset)
+        studio.wait_for_function("""name => document.querySelector('#sourceName').textContent === name &&
+            document.querySelector('#copySource').disabled === false &&
+            document.querySelector('#sourcePreview').naturalWidth > 0""", arg=path.split('/')[-1])
+    studio.locator("#asset").select_option("trail_mules")
+    assert studio.locator("#copySource").is_disabled()
+    assert "Paste or upload" in studio.locator("#status").inner_text()
+    # Synthetic raster fixture only: exercise paste of source and manual candidate,
+    # no AI provider call or actual artwork approval/publication.
+    paste_fixture = """async target => {
+        const c=document.createElement('canvas'); c.width=c.height=64;
+        const ctx=c.getContext('2d'); ctx.fillStyle='white';ctx.fillRect(0,0,64,64);
+        ctx.fillStyle='black';ctx.fillRect(16,16,32,32);
+        const b=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+        const dt=new DataTransfer();dt.items.add(new File([b],'fixture.png',{type:'image/png'}));
+        document.querySelector(target).dispatchEvent(new ClipboardEvent('paste',{
+            clipboardData:dt,bubbles:true,cancelable:true}));
+    }"""
+    studio.evaluate(paste_fixture, "#sourceZone")
+    studio.wait_for_function("!document.querySelector('#copySource').disabled")
+    studio.locator("#request").click()
+    assert "Trail Mules" in studio.locator("#prompt").inner_text()
+    studio.evaluate(paste_fixture, "#candidateZone")
+    studio.locator("#saveAsset").wait_for()
+    studio.wait_for_function("!document.querySelector('#saveAsset').disabled")
+    studio.locator("#saveAsset").click()
+    studio.wait_for_function("document.querySelector('#batchCount').textContent === '(1)'")
+    studio.locator("#asset").select_option("draft_oxen")
+    studio.wait_for_function("document.querySelector('#sourceName').textContent === 'draft_oxen.png'")
+    studio.locator("#fidelity").select_option("direct")
+    studio.locator("#request").click()
+    studio.wait_for_function("!document.querySelector('#saveAsset').disabled")
+    studio.locator("#saveAsset").click()
+    studio.wait_for_function("document.querySelector('#batchCount').textContent === '(2)'")
+    with studio.expect_download() as info:
+        studio.locator("#export").click()
+    with zipfile.ZipFile(info.value.path()) as archive:
+        index=json.loads(archive.read("manifest.json"))
+        assert [asset["assetId"] for asset in index["assets"]] == ["trail_mules","draft_oxen"]
+        assert archive.testzip() is None
+        for asset in index["assets"]:
+            manifest=json.loads(archive.read(asset["manifest"]))
+            assert manifest["review"]["approved"]
+            master=archive.read(manifest["master"]["path"])
+            derivative=archive.read(manifest["derivative"]["path"])
+            assert hashlib.sha256(master).hexdigest() == manifest["master"]["sha256"]
+            assert hashlib.sha256(derivative).hexdigest() == manifest["derivative"]["sha256"]
+            assert derivative[:8] == b"\x89PNG\r\n\x1a\n"
+            assert struct.unpack(">IIBB", derivative[16:26]) == (80,80,8,6)
+        assert manifest["request"]["source"]["path"] == "references/draft_oxen.png"
+        assert hashlib.sha256(Path("references/draft_oxen.png").read_bytes()).hexdigest() == manifest["master"]["sha256"]
+    studio.on("dialog", lambda dialog: dialog.accept())
+    studio.locator("#clearBatch").click()
+    studio.wait_for_function("document.querySelector('#batchCount').textContent === '(0)'")
+    studio.set_viewport_size({"width":390,"height":844})
+    assert studio.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    studio.close()
+    assert not errors, errors
+    print("Production Studio navigation, references, paste and batch smoke passed")
+    # Old gallery/bookmark URL still selects the expected procedural recipe.
+    page.goto(BASE + "index.html?commodity=hard_tack")
+    page.wait_for_url(BASE + "procedural-lab.html?commodity=hard_tack")
+    page.locator("#preview canvas").wait_for()
+    page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).template === 'goods-hard_tack'")
+    page.goto(BASE + "procedural-lab.html")
     page.locator("#preview canvas").wait_for()
     for name in ["sphere","barrel","crate","sack"]:
         page.locator(f'[data-template="{name}"]').click()
@@ -51,9 +155,9 @@ with sync_playwright() as p:
     page.locator("#lightElevation").press("End")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).overrides.lightElevation === 75")
     shading = page.evaluate("""async () => {
-      const {EngravingEngine,defaultRecipe}=await import('/src/engine.js');
-      const {camera}=await import('/src/core/geometry.js');
-      const {projectedSolids}=await import('/src/templates/projected.js');
+      const {EngravingEngine,defaultRecipe}=await import('./src/engine.js');
+      const {camera}=await import('./src/core/geometry.js');
+      const {projectedSolids}=await import('./src/templates/projected.js');
       const engine=new EngravingEngine(),rows=[],cam=camera(-105,25);
       for(const version of [3,4])for(const lightElevation of [15,30,57,75]){
         const r=defaultRecipe('barrel','copperplate',18472,version);
@@ -115,8 +219,8 @@ with sync_playwright() as p:
     page.screenshot(path="benchmarks/lab-mobile.png",full_page=True)
     # Run actual Canvas raster checks and timing for every production good, no diagnostic renderer.
     metrics = page.evaluate("""async () => {
-      const {EngravingEngine,commodityCatalog}=await import('/src/engine.js');
-      const {recipeForCommodity,GoodsArt}=await import('/src/integration/goods-art.js');
+      const {EngravingEngine,commodityCatalog}=await import('./src/engine.js');
+      const {recipeForCommodity,GoodsArt}=await import('./src/integration/goods-art.js');
       const engine=new EngravingEngine(),art=new GoodsArt(),rows=[];
       for(const item of commodityCatalog){
         const r=recipeForCommodity(item.id),times=[];
@@ -139,7 +243,7 @@ with sync_playwright() as p:
     Path("benchmarks/browser-metrics.json").write_text(json.dumps(metrics,indent=2))
     print("BROWSER_METRICS", json.dumps(metrics, separators=(",",":")))
     page.set_viewport_size({"width":1280,"height":1000})
-    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "integration-demo.html")
+    page.goto(BASE + "integration-demo.html")
     page.locator(".good img").first.wait_for()
     assert page.locator(".good img").count() == 20
     page.wait_for_function("Array.from(document.querySelectorAll('.good img')).every(i => i.complete && i.naturalWidth === 80)")
@@ -147,7 +251,7 @@ with sync_playwright() as p:
     assert page.locator(".good img").count() == 20
     page.screenshot(path="benchmarks/lab-commodity-demo.png",full_page=True)
     assert not errors, errors
-    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "catalog-review.html")
+    page.goto(BASE + "catalog-review.html")
     page.locator(".review-card").first.wait_for()
     assert page.locator(".review-card").count() == 20
     assert page.locator(".review-card img").count() == 34
@@ -164,12 +268,12 @@ with sync_playwright() as p:
     assert not errors, errors
     page.on("dialog", lambda dialog: dialog.accept())
     # Reference authoring: no source image is required to reproduce exported art.
-    page.goto(os.getenv("ENGRAVING_URL", "http://127.0.0.1:8000/") + "reference-studio.html")
+    page.goto(BASE + "reference-studio.html")
     page.locator("#result canvas").wait_for()
     recipe = lambda: json.loads(page.locator("#recipe").input_value())
     assert len(recipe()["components"]) == 0
     assert recipe()["schemaVersion"] == 2
-    tools_fixture=page.evaluate("""async()=>({... (await import('/src/reference/presets.js')).toolsReference(),commodityId:'picks_shovels',title:'Tools test'})""")
+    tools_fixture=page.evaluate("""async()=>({... (await import('./src/reference/presets.js')).toolsReference(),commodityId:'picks_shovels',title:'Tools test'})""")
     page.route("**/data/picks_shovels.json", lambda route: route.fulfill(json=tools_fixture))
     page.locator("#commodity-id").select_option("picks_shovels")
     page.wait_for_function("JSON.parse(document.querySelector('#recipe').value).commodityId === 'picks_shovels'")
@@ -368,8 +472,8 @@ with sync_playwright() as p:
     assert recipe() == shaded
     page.screenshot(path="benchmarks/lab-reference-studio.png",full_page=True)
     ref_metrics=page.evaluate("""async () => {
-      const {EngravingEngine}=await import('/src/engine.js');
-      const {toolsReference,goldReference}=await import('/src/reference/presets.js');
+      const {EngravingEngine}=await import('./src/engine.js');
+      const {toolsReference,goldReference}=await import('./src/reference/presets.js');
       const engine=new EngravingEngine(),rows=[];
       for(const recipe of [toolsReference(),goldReference()])for(const width of [40,80,128,256]){
         const a=engine.render(recipe,{width,background:'transparent'});
