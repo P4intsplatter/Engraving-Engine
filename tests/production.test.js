@@ -45,3 +45,7 @@ test('batch replacement requires confirmation and preserves unique item; empty c
  batch.clear();assert.throws(()=>batchFiles(batch),/Save at least one/);
 });
 test('unapproved items cannot enter batch',()=>{const e=approvedEntry();e.manifest.review.approved=false;assert.throws(()=>saveBatchAsset(new Map(),e),/Approval required/);});
+
+import {productionCatalog} from '../src/production/catalog.js';
+import {commodityCatalog} from '../src/templates/commodities/catalog.js';
+test('production catalog matches 42 goods without expanding procedural recipes',()=>{const ids=new Set(productionCatalog.map(x=>x.id));assert.equal(ids.size,42);assert.equal(productionCatalog.length,42);assert.equal(commodityCatalog.length,20);for(const item of commodityCatalog)assert.ok(ids.has(item.id));assert.deepEqual(productionCatalog.filter(x=>x.category==='livestock').map(x=>x.id),['trail_mules','draft_oxen','range_cattle','breeding_horses']);});
