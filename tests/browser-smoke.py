@@ -108,7 +108,9 @@ with sync_playwright() as p:
     studio.locator("#clearBatch").click()
     studio.wait_for_function("document.querySelector('#batchCount').textContent === '(0)'")
     studio.set_viewport_size({"width":390,"height":844})
-    assert studio.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert studio.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), studio.evaluate("""() =>
+        [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1)
+        .map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]).slice(0,15)""")
     studio.close()
     assert not errors, errors
     print("Production Studio navigation, references, paste and batch smoke passed")
