@@ -58,8 +58,32 @@ export function cleanDetached(data,w,h){
 }
 const luma=(r,g,b)=>Math.round(.2126*r+.7152*g+.0722*b);
 // Preserve grayscale and actual alpha. Remove only connected near-white exterior on a
-// uniformly light border; never erase enclosed whites. Ambiguous scenes remain opaque.
-export function preparePixels(input,w,h,{removeBackground=true,removeDebris=true}={}){
+// uniformly light border; never erase enclosed whites automatically. Manual wand
+// seeds opt into a single four-connected near-white region at source resolution.
+export const WAND_LIMIT=64;
+function wandFill(data,w,h,seeds){
+ if(!Array.isArray(seeds)||seeds.length>WAND_LIMIT)throw Error('Invalid wand selections');
+ if(!seeds.length)return [];
+ const queue=new Uint32Array(w*h);
+ return seeds.map(({x,y,threshold=244})=>{
+  if(!Number.isInteger(x)||x<0||x>=w||!Number.isInteger(y)||y<0||y>=h||
+     !Number.isInteger(threshold)||threshold<220||threshold>255)throw Error('Invalid wand seed or white tolerance');
+  let head=0,tail=0;
+  const push=p=>{
+   const i=p*4;
+   // Already-transparent pixels are barriers, not bridges into other regions.
+   if(!data[i+3]||Math.min(data[i],data[i+1],data[i+2])<threshold||
+      Math.max(data[i],data[i+1],data[i+2])-Math.min(data[i],data[i+1],data[i+2])>12)return;
+   data[i+3]=0;queue[tail++]=p;
+  };
+  push(y*w+x);
+  while(head<tail){let p=queue[head++],px=p%w,py=Math.floor(p/w);
+   if(px>0)push(p-1);if(px<w-1)push(p+1);if(py>0)push(p-w);if(py<h-1)push(p+w);
+  }
+  return {x,y,threshold,removedPixels:tail};
+ });
+}
+export function preparePixels(input,w,h,{removeBackground=true,removeDebris=true,wandSeeds=[]}={}){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>16_000_000||input.length!==w*h*4)throw Error('Invalid image dimensions');
  const data=new Uint8ClampedArray(input),n=w*h,edge=[];
  for(let x=0;x<w;x++){edge.push(x);if(h>1)edge.push((h-1)*w+x)}
@@ -75,24 +99,26 @@ export function preparePixels(input,w,h,{removeBackground=true,removeDebris=true
   while(head<tail){let p=queue[head++],x=p%w,y=Math.floor(p/w);if(x>0)push(p-1);if(x<w-1)push(p+1);if(y>0)push(p-w);if(y<h-1)push(p+w);}
   treatment='removed connected near-white exterior';
  }else if(removeBackground)warning='Border is not uniformly light. Backdrop retained; consider regenerating on white or transparent background.';
+ const wandRemovals=wandFill(data,w,h,wandSeeds);
+ if(warning&&wandRemovals.some(r=>r.removedPixels))warning='Automatic exterior removal skipped (non-uniform border); selected white areas removed manually. Review remaining backdrop.';
  const debris=removeDebris&&data.some((v,i)=>i%4===3&&v===0)?cleanDetached(data,w,h):{removedComponents:0,removedPixels:0,warning:null};
  if(debris.warning)warning=[warning,debris.warning].filter(Boolean).join(' ');
  let x0=w,y0=h,x1=-1,y1=-1;
  for(let p=0;p<n;p++){let i=p*4,v=luma(data[i],data[i+1],data[i+2]);data[i]=data[i+1]=data[i+2]=v;if(data[i+3]){let x=p%w,y=Math.floor(p/w);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
  if(x1<0)throw Error('No visible foreground. Choose another result or retain its backdrop.');
  if(x0===0||y0===0||x1===w-1||y1===h-1)warning=warning||'Visible pixels touch the source edge. Review possible clipping or leftover backdrop.';
- return {data,bounds:{x:x0,y:y0,width:x1-x0+1,height:y1-y0+1},treatment,warning,debris};
+ return {data,bounds:{x:x0,y:y0,width:x1-x0+1,height:y1-y0+1},treatment,warning,debris,wandRemovals};
 }
 export function fitRect(bounds,w,h,padding=6){
  if(![bounds.width,bounds.height,w,h].every(v=>Number.isFinite(v)&&v>0)||!Number.isFinite(padding)||padding<0||padding*2>=Math.min(w,h))throw Error('Invalid framing');
  let s=Math.min((w-2*padding)/bounds.width,(h-2*padding)/bounds.height),width=Math.max(1,Math.round(bounds.width*s)),height=Math.max(1,Math.round(bounds.height*s));return {x:Math.floor((w-width)/2),y:Math.floor((h-height)/2),width,height};
 }
-export function exportPlan({request,approved,rightsNote,masterExt,masterSha,masterWidth,masterHeight,derivativeSha,treatment,warning,removeBackground,removeDebris,debris}){
+export function exportPlan({request,approved,rightsNote,masterExt,masterSha,masterWidth,masterHeight,derivativeSha,treatment,warning,removeBackground,removeDebris,debris,wandRemovals=[]}){
  if(!approved)throw Error('Approval required');
  const note=typeof rightsNote==='string'?rightsNote.trim():'';
  const id=safeId(request.assetId);if(!rasterTypes[masterExt]||! /^[0-9a-f]{64}$/.test(masterSha)||! /^[0-9a-f]{64}$/.test(derivativeSha))throw Error('Invalid file identity');
  if(request.fidelity==='direct'&&request.source.sha256!==masterSha)throw Error('Direct-use master must match source bytes');
- return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,model:request.model||'',sourceRights:note||null,sourceReview:note?'recorded note':'owner-vetted workflow; no per-asset rights note supplied',review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:'g1.1',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,removeDebris,debris,treatment,padding:6}};
+ return {schemaVersion:1,assetId:id,assetType:'commodity',status:'approved',request,provider:request.provider,model:request.model||'',sourceRights:note||null,sourceReview:note?'recorded note':'owner-vetted workflow; no per-asset rights note supplied',review:{approved:true,approvedAt:new Date().toISOString(),warning},master:{path:`assets/masters/${id}/${safeId(request.requestId)}.${masterExt}`,sha256:masterSha,width:masterWidth,height:masterHeight},derivative:{path:`assets/commodities/${id}.png`,sha256:derivativeSha,width:80,height:80,format:'png'},processing:{version:wandRemovals.length?'g1.3':'g1.1',grayscale:true,contrast:'unchanged',threshold:false,removeBackground,removeDebris,debris,treatment,padding:6,...(wandRemovals.length?{wand:{connectivity:4,selections:wandRemovals}}:{})}};
 }
 // One accepted revision per asset ID. Callers decide whether to replace an existing entry.
 export function saveBatchAsset(batch,entry,{replace=false}={}){

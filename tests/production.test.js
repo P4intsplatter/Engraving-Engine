@@ -69,3 +69,69 @@ test('mapped references are real case-sensitive raster paths for production IDs'
   assert.equal(rasterFormat(readFileSync(new URL(name,dir))),name.split('.').at(-1));
  }
 });
+
+const wandAlpha=(data,w,x,y)=>data[(y*w+x)*4+3];
+const wandSet=(data,w,x,y,v,alpha=255)=>data.set([v,v,v,alpha],(y*w+x)*4);
+test('wand removes only the chosen enclosed region and preserves unrelated whites, gray ink and master',()=>{
+ const w=13,h=9,b=img(w,h);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)wandSet(b,w,x,y,40);
+ for(let y=3;y<6;y++)for(let x=3;x<6;x++)wandSet(b,w,x,y,250);
+ for(let y=3;y<6;y++)for(let x=8;x<10;x++)wandSet(b,w,x,y,255);
+ const before=b.slice(),seed={x:4,y:4,threshold:244};
+ const normal=preparePixels(b,w,h),picked=preparePixels(b,w,h,{wandSeeds:[seed]});
+ assert.equal(wandAlpha(normal.data,w,4,4),255);
+ assert.equal(wandAlpha(picked.data,w,4,4),0);
+ assert.equal(wandAlpha(picked.data,w,8,4),255);
+ assert.equal(wandAlpha(picked.data,w,0,0),0);
+ assert.equal(picked.data[(2*w+2)*4],40);
+ assert.deepEqual(picked.wandRemovals,[{...seed,removedPixels:9}]);
+ assert.deepEqual(b,before);
+ assert.deepEqual(preparePixels(b,w,h,{wandSeeds:[]}).data,normal.data);
+});
+test('wand does not cross dark strokes, diagonal contact or pre-existing transparent channels',()=>{
+ const b=img(7,7,30);
+ wandSet(b,7,2,2,255);wandSet(b,7,3,3,255);
+ wandSet(b,7,1,2,255,0);wandSet(b,7,0,2,255);
+ const r=preparePixels(b,7,7,{removeBackground:false,removeDebris:false,wandSeeds:[{x:2,y:2}]});
+ assert.equal(r.wandRemovals[0].removedPixels,1);
+ assert.equal(wandAlpha(r.data,7,3,3),255);
+ assert.equal(wandAlpha(r.data,7,0,2),255);
+ assert.equal(wandAlpha(r.data,7,1,2),0);
+});
+test('wand handles off-white areas by explicit tolerance and multiple independent selections',()=>{
+ const b=img(8,8,45);
+ wandSet(b,8,1,1,235);wandSet(b,8,1,2,235);wandSet(b,8,5,5,250);
+ const first={x:1,y:1,threshold:232},second={x:5,y:5,threshold:244};
+ const rejected=preparePixels(b,8,8,{removeBackground:false,removeDebris:false,wandSeeds:[{x:1,y:1,threshold:244},{x:3,y:3,threshold:220}]});
+ assert.deepEqual(rejected.wandRemovals.map(r=>r.removedPixels),[0,0]);
+ const both=preparePixels(b,8,8,{removeBackground:false,removeDebris:false,wandSeeds:[first,second]});
+ const undone=preparePixels(b,8,8,{removeBackground:false,removeDebris:false,wandSeeds:[first]});
+ assert.deepEqual(both.wandRemovals.map(r=>r.removedPixels),[2,1]);
+ assert.equal(wandAlpha(undone.data,8,5,5),255);
+ assert.equal(wandAlpha(undone.data,8,1,2),0);
+});
+test('manual edge selection bypasses automatic light-border guard without thinning dark subject',()=>{
+ const b=img(8,8);
+ for(let x=0;x<5;x++)for(let y=1;y<8;y++)wandSet(b,8,x,y,10);
+ const normal=preparePixels(b,8,8,{removeDebris:false});
+ assert.match(normal.warning,/Border is not uniformly light/);
+ const r=preparePixels(b,8,8,{removeDebris:false,wandSeeds:[{x:7,y:0}]});
+ assert.equal(wandAlpha(r.data,8,7,7),0);
+ assert.equal(wandAlpha(r.data,8,0,1),255);
+ assert.deepEqual(r.bounds,{x:0,y:1,width:5,height:7});
+ assert.match(r.warning,/selected white areas removed manually/);
+});
+test('wand refuses invalid seeds and cannot export an empty foreground',()=>{
+ const b=img(5,5);
+ assert.throws(()=>preparePixels(b,5,5,{removeBackground:false,wandSeeds:[{x:5,y:0}]}),/Invalid wand/);
+ assert.throws(()=>preparePixels(b,5,5,{removeBackground:false,wandSeeds:[{x:1,y:1,threshold:100}]}),/Invalid wand/);
+ assert.throws(()=>preparePixels(b,5,5,{removeBackground:false,wandSeeds:[{x:1,y:1}]}),/No visible foreground/);
+});
+test('wand manifest records replayable coordinates and tolerance without altering old manifest contract',()=>{
+ const opts={request:req,approved:true,masterExt:'png',masterSha:'a'.repeat(64),derivativeSha:'b'.repeat(64),masterWidth:100,masterHeight:100};
+ const old=exportPlan(opts);assert.equal(old.processing.version,'g1.1');assert.equal(old.processing.wand,undefined);
+ const selections=[{x:10,y:12,threshold:244,removedPixels:45}];
+ const m=exportPlan({...opts,wandRemovals:selections});
+ assert.equal(m.processing.version,'g1.3');assert.deepEqual(m.processing.wand,{connectivity:4,selections});
+ assert.equal(m.master.path,old.master.path);assert.equal(m.derivative.path,old.derivative.path);
+});
