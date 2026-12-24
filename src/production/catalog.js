@@ -44,3 +44,17 @@ export const productionCatalog=Object.freeze([
  ["laudanum_vials","Laudanum Vials","medicine"],
  ["surgeon_kits","Field Surgeon Kits","medicine"],
 ].map(([id,name,category])=>Object.freeze({id,name,category})));
+
+// Explicit case-sensitive paths to existing subject references. No automatic discovery,
+// and no implication of rights clearance or approval. Missing IDs use paste/upload.
+export const referencePaths=Object.freeze({
+ hard_tack:'references/hard_tack.jpg',
+ cornmeal:'references/cornmeal.png',
+ dried_salmon:'references/Dried_salmon.png',
+ dried_beans:'references/dried_beans.png',
+ coffee_beans:'references/Coffee_beans.png',
+ canned_peaches:'references/canned_peaches.jpg',
+ draft_oxen:'references/draft_oxen.png',
+ range_cattle:'references/range_cattle.jpg',
+ breeding_horses:'references/breeding_horses.png',
+});

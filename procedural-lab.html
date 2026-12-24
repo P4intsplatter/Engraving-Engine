@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engraving Laboratory</title><link rel="stylesheet" href="lab/laboratory.css"></head>
+<body>
+<header><div class="brand"><span class="seal" aria-hidden="true">E</span><div><h1>Engraving Laboratory</h1><p>Dust to Dollars · Procedural illustration workshop</p></div></div><span class="edition">Sprint 3.11 · Reference Studio</span></header>
+<main>
+<section class="workspace" aria-label="Illustration workspace">
+  <div class="sheet-head"><div><h2 id="plate-title">Wooden barrel</h2><span id="plate-meta"></span></div><div class="actions"><button id="png">Export PNG</button><button id="json">Export recipe</button></div></div>
+  <div class="plate"><div class="mat" id="preview"></div></div>
+  <div class="metrics"><div><span>Render</span><strong id="time">—</strong></div><div><span>Ink marks</span><strong id="marks">—</strong></div><div><span>Recipe</span><strong id="bytes">—</strong></div><div><span>Resolution</span><strong id="dims">—</strong></div></div>
+  <div class="collection"><h2>Specimen collection</h2><p style="margin-bottom:10px"><a href="engraving-studio.html">Engraving Studio</a> · <a href="integration-demo.html">View procedural goods at inventory size</a> · <a href="catalog-review.html">Compare commodity versions</a> · <a href="reference-studio.html">Reference Studio</a></p><div class="specimens" id="specimens"></div><label class="study-selector">Production goods<select id="commodity"><option value="">Choose a commodity…</option></select></label><label class="study-selector">Surface &amp; material studies<select id="study"><option value="">Choose a study…</option></select></label></div>
+</section>
+<aside class="settings">
+  <h2>Plate settings</h2>
+  <label>Engraving style<select id="style"><option value="copperplate">Fine copperplate</option><option value="newspaper">Newspaper engraving</option><option value="woodcut">Bold woodcut</option></select></label>
+  <label>Seed<div class="seed-row"><input id="seed" type="number" min="0" max="4294967295" step="1" value="18472"><button id="new-seed" title="Generate a new seed">New seed</button></div></label>
+  <label>Illustration version<select id="version"><option value="4">Surface engraving — v4</option><option value="3">Sprint 3.5 — projected</option><option value="2" selected>Sprint 2 — refined</option><option value="1">Sprint 1 — original</option></select></label>
+  <label>Resolution<select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label>
+  <label>Geometry view<select id="view"><option value="engraving">Engraving</option><option value="wireframe">Wireframe (construction)</option></select></label>
+  <label>Background<select id="background"><option value="paper">Antique paper</option><option value="transparent">Transparent outside object</option></select></label>
+  <hr><h2>Light &amp; mark making</h2><button class="subtle" id="barrel-proof" style="margin-bottom:13px">Load barrel lighting benchmark</button><div id="sliders"></div><button class="subtle" id="reset">Reset style & scale</button>
+  <hr><div class="row"><h2>Recipe</h2><button class="link" id="copy">Copy</button></div>
+  <textarea id="recipe" rows="10" spellcheck="false" aria-label="Illustration recipe JSON"></textarea>
+  <div class="actions"><button id="apply">Apply recipe</button><label class="file-button">Import JSON<input id="import" type="file" accept=".json,application/json"></label></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</aside>
+</main>
+<script type="module" src="lab/laboratory.js"></script>
+</body></html>

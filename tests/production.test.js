@@ -49,3 +49,23 @@ test('unapproved items cannot enter batch',()=>{const e=approvedEntry();e.manife
 import {productionCatalog} from '../src/production/catalog.js';
 import {commodityCatalog} from '../src/templates/commodities/catalog.js';
 test('production catalog matches 42 goods without expanding procedural recipes',()=>{const ids=new Set(productionCatalog.map(x=>x.id));assert.equal(ids.size,42);assert.equal(productionCatalog.length,42);assert.equal(commodityCatalog.length,20);for(const item of commodityCatalog)assert.ok(ids.has(item.id));assert.deepEqual(productionCatalog.filter(x=>x.category==='livestock').map(x=>x.id),['trail_mules','draft_oxen','range_cattle','breeding_horses']);});
+
+import {referencePaths} from '../src/production/catalog.js';
+import {readFileSync,readdirSync} from 'node:fs';
+test('mapped references are real case-sensitive raster paths for production IDs',()=>{
+ const known=new Set(productionCatalog.map(x=>x.id));
+ const dir=new URL('../references/',import.meta.url);
+ const names=new Set(readdirSync(dir));
+ assert.deepEqual(Object.keys(referencePaths).sort(),[
+  'breeding_horses','canned_peaches','coffee_beans','cornmeal','draft_oxen',
+  'dried_beans','dried_salmon','hard_tack','range_cattle',
+ ]);
+ assert.equal(referencePaths.trail_mules,undefined);
+ for(const [id,path] of Object.entries(referencePaths)){
+  assert.ok(known.has(id),id);
+  assert.match(path,/^references\/[^/]+\.(png|jpg|webp)$/);
+  const name=path.split('/').at(-1);
+  assert.ok(names.has(name),path);
+  assert.equal(rasterFormat(readFileSync(new URL(name,dir))),name.split('.').at(-1));
+ }
+});

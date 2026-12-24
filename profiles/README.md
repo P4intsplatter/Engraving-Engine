@@ -7,7 +7,7 @@ These records encode the owner-approved art direction from G0, 2026-12-23. They 
 | Record | Use | Status |
 | --- | --- | --- |
 | [d2d-1870s.json](d2d-1870s.json) | Shared historical ink language | Approved direction |
-| [commodity-inventory-v1.1.json](commodity-inventory-v1.1.json) | Isolated goods and small icons | G0 sheet aesthetic approved; revised anti-mechanical guidance; individual assets pending |
+| [commodity-inventory-v1.1.json](commodity-inventory-v1.1.json) | Isolated goods and small icons | G0 sheet aesthetic approved; revised anti-mechanical guidance; 20 assets integrated, 22 remaining |
 | [newspaper-plate-v1.1.json](newspaper-plate-v1.1.json) | Primary larger player-facing art | Aesthetic approved; raster only; actual host review pending |
 | [fine-line-portrait.json](fine-line-portrait.json) | Selected character portraits | Reserved; proof pending |
 
@@ -26,4 +26,4 @@ See [G0 evidence and remaining gates](../benchmarks/g0/README.md). Before adding
 
 The previous [newspaper 1.0 record](newspaper-plate.json) is preserved for provenance. Current 1.1 includes engraver's economy and forbids vectorization of newspaper plates. Do not apply a blanket contrast boost or hard threshold.
 
-Commodity 1.1 incorporates G1 owner feedback: economical, interrupted and asynchronous hatch groups rather than regular grid or radial patterns. The previous [commodity 1.0](commodity-inventory.json) remains available for exact request provenance. The new prompt is not yet validated across the catalog.
+Commodity 1.1 incorporates G1 owner feedback: economical, interrupted and asynchronous hatch groups rather than regular grid or radial patterns. The previous [commodity 1.0](commodity-inventory.json) remains available for exact request provenance. The first 20 commodity assets were integrated and displayed in D2D; the remaining 22 still require owner review.

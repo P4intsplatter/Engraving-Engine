@@ -170,9 +170,10 @@ Engraving-Engine/
   EngravingProject.md             # this specification
   EngravingProject-v1.7.md        # archived procedural roadmap
   README.md
-  index.html                     # preserved lab
+  index.html                     # landing redirect; legacy commodity deep links supported
+  procedural-lab.html            # preserved procedural lab
   reference-studio.html           # preserved advanced editor
-  engraving-studio.html           # proposed production studio
+  engraving-studio.html           # production studio
   profiles/                       # versioned baseline + type overrides
   references/                     # existing references; curated new references
   manifests/assets.json           # proposed approved assets registry

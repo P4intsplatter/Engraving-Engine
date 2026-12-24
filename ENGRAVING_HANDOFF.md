@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-23 · **Project specification:** 2.0 · **Workflow:** G1.2, first G2 integration complete · **Owner:** P4intsplatter
 
+> **2026-12-24 continuation:** Engine PR #6 is merged. See the [current README](README.md) and [housekeeping audit](REPOSITORY_HOUSEKEEPING.md) for current navigation and reference dependencies. The status below records the original handoff snapshot.
+
 ## Start here
 
 This is the continuation brief for a new conversation or developer. The owner wants a practical art-production tool for Dust to Dollars (D2D), an 1870s American West merchant game, not an engraving algorithm research project. The first batch has proved the workflow in the live market. Prioritize actual art production; change the tool only when a demonstrated bottleneck warrants it. Preserve the procedural lab for specialized or dynamic uses.

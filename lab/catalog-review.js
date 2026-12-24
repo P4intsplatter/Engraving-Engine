@@ -12,7 +12,7 @@ function render(){
   const card=document.createElement('article');card.className='review-card';
   const title=document.createElement('div');title.className='review-title';
   const h=document.createElement('h2');h.textContent=item.name;
-  const a=document.createElement('a');a.textContent='Inspect in lab';a.href='index.html?commodity='+encodeURIComponent(item.id);title.append(h,a);
+  const a=document.createElement('a');a.textContent='Inspect in lab';a.href='procedural-lab.html?commodity='+encodeURIComponent(item.id);title.append(h,a);
   const plates=document.createElement('div');plates.className='plates';
   plates.append(plate(item,2,size,'Legacy v2'));
   if(item.version!==2)plates.append(plate(item,item.version,size,'Projected v'+item.version));
