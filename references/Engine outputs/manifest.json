@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "packageType": "engraving-studio-batch",
+  "assets": [
+    {
+      "assetId": "hard_tack",
+      "manifest": "metadata/hard_tack/manifest.json",
+      "master": "assets/masters/hard_tack/a985de47-55f3-46d9-b433-bfe2983f6e25.png",
+      "derivative": "assets/commodities/hard_tack.png"
+    },
+    {
+      "assetId": "iron_ore",
+      "manifest": "metadata/iron_ore/manifest.json",
+      "master": "assets/masters/iron_ore/00cead30-8750-42fa-a0ee-fa8950f40726.png",
+      "derivative": "assets/commodities/iron_ore.png"
+    },
+    {
+      "assetId": "silver_bullion",
+      "manifest": "metadata/silver_bullion/manifest.json",
+      "master": "assets/masters/silver_bullion/2e661703-d4f7-421f-a2a0-51e2c0bd1736.png",
+      "derivative": "assets/commodities/silver_bullion.png"
+    },
+    {
+      "assetId": "copper_ingots",
+      "manifest": "metadata/copper_ingots/manifest.json",
+      "master": "assets/masters/copper_ingots/879a1c69-08b0-47f4-ba76-caec03bf8f69.png",
+      "derivative": "assets/commodities/copper_ingots.png"
+    },
+    {
+      "assetId": "gold_dust",
+      "manifest": "metadata/gold_dust/manifest.json",
+      "master": "assets/masters/gold_dust/b441b55d-b4d3-4623-8c25-dd993a16ab1f.png",
+      "derivative": "assets/commodities/gold_dust.png"
+    },
+    {
+      "assetId": "pine_timber",
+      "manifest": "metadata/pine_timber/manifest.json",
+      "master": "assets/masters/pine_timber/b5fab2e6-b48f-4c15-a723-2b73a31fa691.png",
+      "derivative": "assets/commodities/pine_timber.png"
+    },
+    {
+      "assetId": "cedar_shingles",
+      "manifest": "metadata/cedar_shingles/manifest.json",
+      "master": "assets/masters/cedar_shingles/1ae85297-4e1f-4ffb-8e82-ec77cf02a116.png",
+      "derivative": "assets/commodities/cedar_shingles.png"
+    },
+    {
+      "assetId": "wagon_spokes",
+      "manifest": "metadata/wagon_spokes/manifest.json",
+      "master": "assets/masters/wagon_spokes/4057ca8c-8c9f-46ac-a140-2b65da090ea5.png",
+      "derivative": "assets/commodities/wagon_spokes.png"
+    },
+    {
+      "assetId": "redwood_planks",
+      "manifest": "metadata/redwood_planks/manifest.json",
+      "master": "assets/masters/redwood_planks/7b43d582-c71c-4037-919d-9eeea911e2da.png",
+      "derivative": "assets/commodities/redwood_planks.png"
+    },
+    {
+      "assetId": "canvas_bolt",
+      "manifest": "metadata/canvas_bolt/manifest.json",
+      "master": "assets/masters/canvas_bolt/6ac847d6-b25d-4cb2-a3b9-849606356183.png",
+      "derivative": "assets/commodities/canvas_bolt.png"
+    },
+    {
+      "assetId": "denim_bolts",
+      "manifest": "metadata/denim_bolts/manifest.json",
+      "master": "assets/masters/denim_bolts/b2a9a3e3-3936-4a11-95c5-c26dfd51748d.png",
+      "derivative": "assets/commodities/denim_bolts.png"
+    },
+    {
+      "assetId": "wool_blankets",
+      "manifest": "metadata/wool_blankets/manifest.json",
+      "master": "assets/masters/wool_blankets/b657dc06-7f6f-46db-9000-9930346f3e6e.png",
+      "derivative": "assets/commodities/wool_blankets.png"
+    },
+    {
+      "assetId": "picks_shovels",
+      "manifest": "metadata/picks_shovels/manifest.json",
+      "master": "assets/masters/picks_shovels/a4215b40-6fbe-4ca9-bf96-b9c3c6aac4fa.png",
+      "derivative": "assets/commodities/picks_shovels.png"
+    },
+    {
+      "assetId": "gateway_whiskey",
+      "manifest": "metadata/gateway_whiskey/manifest.json",
+      "master": "assets/masters/gateway_whiskey/4e4b3fc0-a9d1-4e70-a3f7-40bddb2cb802.png",
+      "derivative": "assets/commodities/gateway_whiskey.png"
+    },
+    {
+      "assetId": "bituminous_coal",
+      "manifest": "metadata/bituminous_coal/manifest.json",
+      "master": "assets/masters/bituminous_coal/1778b341-ca50-4ada-84a1-953d6e21829f.png",
+      "derivative": "assets/commodities/bituminous_coal.png"
+    }
+  ]
+}
