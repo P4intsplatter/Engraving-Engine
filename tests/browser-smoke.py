@@ -66,6 +66,7 @@ with sync_playwright() as p:
         const c=document.createElement('canvas'); c.width=c.height=64;
         const ctx=c.getContext('2d'); ctx.fillStyle='white';ctx.fillRect(0,0,64,64);
         ctx.fillStyle='black';ctx.fillRect(16,16,32,32);
+        ctx.fillStyle='white';ctx.fillRect(20,20,8,8);ctx.fillRect(36,36,8,8);
         const b=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
         const dt=new DataTransfer();dt.items.add(new File([b],'fixture.png',{type:'image/png'}));
         document.querySelector(target).dispatchEvent(new ClipboardEvent('paste',{
@@ -78,10 +79,40 @@ with sync_playwright() as p:
     studio.evaluate(paste_fixture, "#candidateZone")
     studio.locator("#saveAsset").wait_for()
     studio.wait_for_function("!document.querySelector('#saveAsset').disabled")
+    studio.locator("#wandToggle").click()
+    assert studio.locator("#wandCanvas").is_visible()
+    assert not studio.locator("#raw").is_visible()
+    def wand_click(x,y):
+        rect=studio.locator("#wandCanvas").bounding_box()
+        studio.locator("#wandCanvas").click(position={"x":(x+.5)*rect["width"]/64,"y":(y+.5)*rect["height"]/64})
+    def wand_alpha(x,y):
+        return studio.locator("#wandCanvas").evaluate("(c,p)=>c.getContext('2d').getImageData(p[0],p[1],1,1).data[3]", [x,y])
+    assert wand_alpha(24,24) == 255 and wand_alpha(40,40) == 255
+    wand_click(24,24)
+    assert wand_alpha(24,24) == 0 and wand_alpha(40,40) == 255
+    assert "64 source pixels" in studio.locator("#wandSummary").inner_text()
+    wand_click(31,31)
+    assert wand_alpha(31,31) == 255
+    studio.locator("#wandUndo").click()
+    assert wand_alpha(24,24) == 255 and studio.locator("#wandUndo").is_disabled()
+    wand_click(24,24)
+    wand_click(40,40)
+    assert wand_alpha(24,24) == 0 and wand_alpha(40,40) == 0
+    studio.locator("#wandClear").click()
+    assert wand_alpha(24,24) == 255 and wand_alpha(40,40) == 255
+    wand_click(24,24)
+    studio.locator("#debris").uncheck()
+    assert wand_alpha(24,24) == 0 and wand_alpha(40,40) == 255
+    studio.locator("#debris").check()
+    studio.locator("#wandToggle").click()
+    assert studio.locator("#raw").is_visible()
+    assert studio.locator("#output").evaluate("(c)=>c.getContext('2d').getImageData(24,24,1,1).data[3]") == 0
+    assert studio.locator("#output").evaluate("(c)=>c.getContext('2d').getImageData(57,57,1,1).data[3]") == 255
     studio.locator("#saveAsset").click()
     studio.wait_for_function("document.querySelector('#batchCount').textContent === '(1)'")
     studio.locator("#asset").select_option("draft_oxen")
     studio.wait_for_function("document.querySelector('#sourceName').textContent === 'draft_oxen.png'")
+    assert studio.locator("#wandUndo").is_disabled()
     studio.locator("#fidelity").select_option("direct")
     studio.locator("#request").click()
     studio.wait_for_function("!document.querySelector('#saveAsset').disabled")
@@ -96,6 +127,14 @@ with sync_playwright() as p:
         for asset in index["assets"]:
             manifest=json.loads(archive.read(asset["manifest"]))
             assert manifest["review"]["approved"]
+            if asset["assetId"] == "trail_mules":
+                wand=manifest["processing"]["wand"]
+                assert wand["connectivity"] == 4 and len(wand["selections"]) == 1
+                selection=wand["selections"][0]
+                assert 20 <= selection["x"] < 28 and 20 <= selection["y"] < 28
+                assert selection["threshold"] == 244 and selection["removedPixels"] == 64
+            else:
+                assert "wand" not in manifest["processing"]
             master=archive.read(manifest["master"]["path"])
             derivative=archive.read(manifest["derivative"]["path"])
             assert hashlib.sha256(master).hexdigest() == manifest["master"]["sha256"]

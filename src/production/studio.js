@@ -1,14 +1,25 @@
 import {productionCatalog,referencePaths} from './catalog.js';
-import {rasterTypes,rasterFormat,makeRequest,preparePixels,fitRect,exportPlan,makeZip,saveBatchAsset,batchFiles} from './core.js';
+import {rasterTypes,rasterFormat,makeRequest,preparePixels,fitRect,exportPlan,makeZip,saveBatchAsset,batchFiles,WAND_LIMIT} from './core.js';
 const $=id=>document.getElementById(id), enc=new TextEncoder();
 const batch=new Map(),thumbs=new Map();
-let saving=false;
+let saving=false,wandActive=false,wandSeeds=[];
 let base,role,source=null,request=null,candidate=null,processed=null,epoch=0,sourceURL=null,rawURL=null;
 function say(t){$('status').textContent=t;}
+function syncWandUI(){
+ const has=!!candidate;
+ $('wandToggle').disabled=!has||saving;$('wandToggle').setAttribute('aria-pressed',String(wandActive));
+ $('wandUndo').disabled=!has||!wandSeeds.length||saving;
+ $('wandClear').disabled=$('wandUndo').disabled;
+ $('wandControls').hidden=!has||!wandActive;
+ $('wandCanvas').hidden=!has||!wandActive;$('raw').hidden=!has||wandActive;
+ $('wandTolerance').disabled=saving;
+ const pixels=processed?.wandRemovals?.reduce((n,r)=>n+r.removedPixels,0)||0;
+ $('wandSummary').textContent=wandSeeds.length?wandSeeds.length+' wand selection(s) · '+pixels.toLocaleString()+' source pixels cleared':'';
+}
 function updateButtons(){const direct=$('fidelity').value==='direct',valid=!!request&&!!source;
  $('provider').disabled=direct;$('model').disabled=direct;$('direction').disabled=direct;$('generationHelp').hidden=direct;$('directHelp').hidden=!direct;$('request').textContent=direct?'Use reference as candidate':'Prepare request';
- $('candidate').disabled=!valid||direct;$('pasteCandidate').disabled=!valid||direct;$('copySource').disabled=!source;$('copy').disabled=!valid||direct;$('packet').disabled=!valid;$('saveAsset').disabled=!processed||saving;$('saveAsset').textContent=batch.has($('asset').value)?'Replace saved asset':'Save to batch';$('export').disabled=!batch.size||saving;$('clearBatch').disabled=!batch.size||saving;}
-function resetCandidate(){if(candidate)candidate.bitmap.close();candidate=processed=null;$('candidate').value='';$('raw').hidden=true;$('rawEmpty').hidden=false;if(rawURL){URL.revokeObjectURL(rawURL);rawURL=null}for(const id of ['small','output','dark','big']){let c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}$('processing').textContent='';updateButtons();}
+ $('candidate').disabled=!valid||direct;$('pasteCandidate').disabled=!valid||direct;$('copySource').disabled=!source;$('copy').disabled=!valid||direct;$('packet').disabled=!valid;$('saveAsset').disabled=!processed||saving;$('saveAsset').textContent=batch.has($('asset').value)?'Replace saved asset':'Save to batch';$('export').disabled=!batch.size||saving;$('clearBatch').disabled=!batch.size||saving;syncWandUI();}
+function resetCandidate(){if(candidate)candidate.bitmap.close();candidate=processed=null;wandActive=false;wandSeeds=[];$('wandTolerance').value='11';$('wandToleranceValue').textContent='11';$('wandCanvas').width=$('wandCanvas').height=1;$('candidate').value='';$('raw').hidden=true;$('rawEmpty').hidden=false;if(rawURL){URL.revokeObjectURL(rawURL);rawURL=null}for(const id of ['small','output','dark','big']){let c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}$('processing').textContent='';updateButtons();}
 function invalidate(){epoch++;request=null;$('prompt').textContent='';$('promptPanel').open=false;resetCandidate();}
 const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
@@ -16,9 +27,9 @@ async function readImage(blob,name){if(blob.size>16*1024*1024)throw Error('Maxim
 function clearSource(){if(source){source.bitmap.close();source=null}if(sourceURL){URL.revokeObjectURL(sourceURL);sourceURL=null}$('sourcePreview').hidden=true;$('sourceEmpty').hidden=false;$('sourceName').textContent='';$('downloadSource').hidden=true;updateButtons();}
 async function setSource(blob,name,path=null){invalidate();const expected=epoch;clearSource();try{let s=await readImage(blob,name);if(expected!==epoch){s.bitmap.close();return;}source={...s,path};sourceURL=URL.createObjectURL(s.image);$('sourcePreview').src=sourceURL;$('sourcePreview').hidden=false;$('sourceEmpty').hidden=true;$('sourceName').textContent=name;$('downloadSource').href=sourceURL;$('downloadSource').download=name;$('downloadSource').hidden=false;say('Reference ready.');updateButtons();}catch(e){say(e.message);}}
 async function selectAsset(){invalidate();clearSource();$('source').value='';$('direction').value='';let path=referencePaths[$('asset').value],t=epoch;if(!path){say('Paste or upload a subject reference.');return;}try{let r=await fetch(path);if(!r.ok)throw Error('Could not load reference');let blob=await r.blob();if(t===epoch)await setSource(blob,path.split('/').at(-1),path);}catch(e){if(t===epoch)say('Paste or upload a reference manually.');}}
-function renderProcessed(){if(!candidate)return;processed=null;const b=candidate.bitmap;let cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;let ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0);const im=ctx.getImageData(0,0,cv.width,cv.height),result=preparePixels(im.data,cv.width,cv.height,{removeBackground:$('remove').checked,removeDebris:$('debris').checked});im.data.set(result.data);ctx.putImageData(im,0,0);
+function renderProcessed(){if(!candidate)return;processed=null;const b=candidate.bitmap;let cv=$('wandCanvas');cv.width=b.width;cv.height=b.height;let ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0);const im=ctx.getImageData(0,0,cv.width,cv.height),result=preparePixels(im.data,cv.width,cv.height,{removeBackground:$('remove').checked,removeDebris:$('debris').checked,wandSeeds});im.data.set(result.data);ctx.putImageData(im,0,0);
  for(const id of ['small','output','dark','big']){let c=$(id),t=c.getContext('2d');t.clearRect(0,0,c.width,c.height);t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';let r=fitRect(result.bounds,c.width,c.height,Math.max(1,Math.round(c.width*6/80)));t.drawImage(cv,result.bounds.x,result.bounds.y,result.bounds.width,result.bounds.height,r.x,r.y,r.width,r.height);}
- processed={treatment:result.treatment,warning:result.warning,removeBackground:$('remove').checked,removeDebris:$('debris').checked,debris:result.debris};$('processing').textContent=[result.treatment,result.debris.removedComponents?('Removed '+result.debris.removedComponents+' distant fragment(s), '+result.debris.removedPixels+' pixels'):null,result.warning].filter(Boolean).join('. ');updateButtons();say('Review the processed candidate, then save it to the batch.');}
+ processed={treatment:result.treatment,warning:result.warning,removeBackground:$('remove').checked,removeDebris:$('debris').checked,debris:result.debris,wandRemovals:result.wandRemovals};$('processing').textContent=[result.treatment,result.debris.removedComponents?('Removed '+result.debris.removedComponents+' distant fragment(s), '+result.debris.removedPixels+' pixels'):null,result.warning].filter(Boolean).join('. ');updateButtons();say('Review the processed candidate, then save it to the batch.');}
 function guard(fn){return async(...a)=>{try{await fn(...a)}catch(e){say(e.message);updateButtons();}};}
 $('asset').addEventListener('change',guard(selectAsset));$('source').addEventListener('change',guard(async()=>{const f=$('source').files[0];if(f)await setSource(f,f.name);}));
 for(const id of ['fidelity','direction','provider','model'])$(id).addEventListener('input',()=>{invalidate();say('Prepare a new request for the changed direction.');});
@@ -37,6 +48,26 @@ $('request').addEventListener('click',guard(async()=>{if(!source)throw Error('Ch
 $('copy').addEventListener('click',guard(async()=>{await navigator.clipboard.writeText(request.prompt);say('Prompt copied.');}));$('packet').addEventListener('click',guard(()=>download(new Blob([JSON.stringify(request,null,2)],{type:'application/json'}),request.assetId+'-request.json')));
 $('candidate').addEventListener('change',guard(async()=>{const f=$('candidate').files[0];if(!f||!request||request.fidelity==='direct')return;await installCandidate(f,f.name);}));
 for(const id of ['remove','debris'])$(id).addEventListener('change',guard(()=>{processed=null;updateButtons();renderProcessed();}));
+$('wandToggle').addEventListener('click',()=>{if(!candidate||saving)return;wandActive=!wandActive;syncWandUI();});
+$('wandTolerance').addEventListener('input',()=>{$('wandToleranceValue').textContent=$('wandTolerance').value;});
+$('wandUndo').addEventListener('click',guard(()=>{if(!candidate||saving||!wandSeeds.length)return;wandSeeds.pop();renderProcessed();say('Last wand selection undone.');}));
+$('wandClear').addEventListener('click',guard(()=>{if(!candidate||saving)return;wandSeeds=[];renderProcessed();say('Wand selections reset.');}));
+$('wandCanvas').addEventListener('click',guard(event=>{
+ if(!candidate||saving||!wandActive)return;
+ if(wandSeeds.length>=WAND_LIMIT)throw Error('Wand selection limit reached. Undo or reset selections.');
+ const canvas=$('wandCanvas'),r=canvas.getBoundingClientRect();
+ const x=Math.floor((event.clientX-r.left)*canvas.width/r.width),y=Math.floor((event.clientY-r.top)*canvas.height/r.height);
+ if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;
+ const before=wandSeeds.slice();wandSeeds.push({x,y,threshold:255-Number($('wandTolerance').value)});
+ try{
+  renderProcessed();
+  if(!processed.wandRemovals.at(-1).removedPixels)throw Error('No pale pixels selected. Try a white area or increase white tolerance.');
+  say('White region removed. Click another region, undo, or review and save.');
+ }catch(e){
+  // Recover the prior review, including when a click would erase the whole image.
+  wandSeeds=before;renderProcessed();say(e.message);
+ }
+}));
 // Use a real clipboard image, never a copied URL or HTML. File upload remains a fallback.
 const isCandidateReady=()=>request&&request.fidelity!=='direct'&&source;
 async function importClipboard(blob,target){
