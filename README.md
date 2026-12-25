@@ -1,6 +1,6 @@
 # Engraving Engine — Dust to Dollars Asset Production
 
-**Project specification 2.0 · G1.2 commodity workflow · G2 first batch integrated.** The preserved procedural engine remains at 0.3.11-alpha.1 (Sprint 3.11).
+**Project specification 2.0 · G1.3 commodity workflow · G2 all 42 commodities integrated.** The preserved procedural engine remains at 0.3.11-alpha.1 (Sprint 3.11).
 
 The primary goal is now a streamlined reference-to-engraving production workflow: supply a reference image, use a persistent D2D historical style profile and a generative artist to interpret it, automatically prepare the result, approve it, and export game-ready files. The existing procedural engine and Reference Studio remain available and unchanged, particularly for dynamic artwork where procedural rendering is useful.
 
@@ -15,6 +15,7 @@ Open the [Engraving Studio on GitHub Pages](https://p4intsplatter.github.io/Engr
 | [Reference Studio](reference-studio.html) | Trace and edit reusable procedural recipes |
 | [Procedural gallery](catalog-review.html) · [Inventory preview](integration-demo.html) | Compare generated variants and test their inventory-scale appearance |
 | [Commodity benchmark](benchmarks/g0/benchmark-01.png) · [Newspaper proof](benchmarks/g0/newspaper-03.png) | Approved visual direction, not runtime goods |
+| [Town Header v1.0 calibration](benchmarks/town-header-v1/README.md) | Owner-approved panoramic style benchmarks for the 45-town production goal |
 
 Serve the repository locally with `python3 -m http.server 8000` (Windows: `py -m http.server 8000`), then open http://localhost:8000/. No installation, build step or framework is required. The production page needs localhost or HTTPS for clipboard and cryptographic APIs; file import/export is available. The original `index.html?commodity=<id>` links continue to open the procedural lab.
 
@@ -32,8 +33,8 @@ The [production catalog](src/production/catalog.js) covers all 42 goods; the ori
 
 - **G0:** commodity trade-catalog and larger newspaper engraving aesthetic approved; portraits reserved for future proof. See [versioned profiles](profiles/README.md) and [benchmark evidence](benchmarks/g0/README.md).
 - **G1.2:** manual generation, clipboard/file import, preparation and batch export proven by the owner.
-- **G2:** [D2D](https://github.com/P4intsplatter/D2D) first batch of 20 PNGs integrated and displayed; remaining 22 goods start with livestock. The full 42-item selector is merged (Engine PR #6). Pine Timber's alpha fix was merged in D2D, but still needs the owner's in-game visual check.
-- **Next:** complete the commodity batch, then establish a separate raster-only newspaper workflow against real game slots. Direct provider/API integration remains optional and deferred.
+- **G2:** [D2D](https://github.com/P4intsplatter/D2D) all 42 PNG commodity engravings integrated (D2D PRs #1–4). Pine Timber's alpha fix was owner-verified. The selective Magic Wand is merged (Engine PR #9).
+- **Next:** [Town Header production](TOWN_HEADER_PRODUCTION.md): 45 town scenes, separate raster-only production goal with versioned owner-approved calibration. Direct provider/API integration remains optional and deferred.
 
 Read [ENGRAVING_HANDOFF.md](ENGRAVING_HANDOFF.md) for the production process, guardrails and exact remaining IDs, [repository housekeeping](REPOSITORY_HOUSEKEEPING.md) for the current structural audit, [G1 handoff](G1_HANDOFF.md) for historical implementation details, and the [version 2.0 specification](EngravingProject.md) for architecture and cost policy. The [archived 1.7 specification](EngravingProject-v1.7.md) retains the original procedural roadmap.
 

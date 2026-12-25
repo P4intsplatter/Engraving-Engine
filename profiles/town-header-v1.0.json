@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "profileId": "town-header",
+  "profileVersion": "1.0",
+  "status": "owner-approved calibration; production candidates require agent qualification and final owner PR review",
+  "parent": {"profileId": "newspaper-plate", "profileVersion": "1.1"},
+  "approvedDate": "2026-12-25",
+  "intendedUses": ["town headers"],
+  "styleReferenceIds": [
+    "town-header-v1-cheyenne",
+    "town-header-v1-santa-fe",
+    "town-header-v1-san-francisco"
+  ],
+  "styleClauses": [
+    "Original nineteenth-century American illustrated-newspaper engraving, preserving the established D2D visual family. Use Cheyenne for material texture and foreground narrative, Santa Fe for bright sun, open space and regional materials, San Francisco for atmospheric recession and panoramic depth.",
+    "Use selective deep black anchors, optical midtones through irregular hatching, lit paper, varied tapered marks, lost edges, representative material textures and natural breaks. Concentrate fine detail on meaningful foreground subjects; simplify distant areas through lighter and fewer marks, not blur.",
+    "Reflect the town's own geography, economic identity, scale, architecture and period-plausible activity. Vary viewpoint, composition and focal subject across towns; no repeated wagon-centered template. Use accurate and respectful portrayals of regional and Indigenous communities.",
+    "Make a coherent full-width panorama, with a distinct readable scene at 800 by 300. Avoid visual noise, overuniform mark density, arbitrary distress, strong paper tint, modern elements, generic Western facades, fake lettering, and unrelated decorative borders."
+  ],
+  "outputs": {
+    "master": "native raster; retain privately with research/provenance",
+    "production": {"format": "webp", "width": 800, "height": 300, "maxBytesExclusive": 60000, "alpha": false, "path": "art/towns/<town_id>.webp"},
+    "reviewAtActualHostSize": true
+  },
+  "quality": {
+    "weights": {"style": 30, "historicalPlausibility": 25, "townIdentity": 20, "composition": 15, "technicalQuality": 10},
+    "acceptScore": 90,
+    "reviseMinScore": 75,
+    "maxAttemptsBeforeFlag": 3,
+    "mandatoryGates": ["rights provenance", "historical plausibility", "distinct town identity", "exact output dimensions", "valid opaque WebP", "size target", "no obvious visual defects"]
+  }
+}
